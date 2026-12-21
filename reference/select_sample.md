@@ -137,7 +137,7 @@ sample_sys_eq <- ipeds |>
 #> Frame size: 5914
 #> Sample size: 250
 #> Sampling interval (k): 23.656
-#> Random start (r): 4.70739763361216
+#> Random start (r): 4.87103630034998
 
 # For samples taken with outall = TRUE, the sample size can be verified by summing
 # the SelectionIndicator column.
