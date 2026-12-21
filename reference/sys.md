@@ -70,20 +70,20 @@ puma_2023 |>
 #> Frame size: 2462
 #> Sample size: 50
 #> Sampling interval (k): 49.24
-#> Random start (r): 20.8833592781145
+#> Random start (r): 21.3609863865003
 #> # A tidytable: 50 × 27
 #>    GEOID   Name  State Region Division Pop_Tot Pop_Pct_White_NH Pop_Pct_Black_NH
 #>    <chr>   <chr> <chr> <fct>  <fct>      <dbl>            <dbl>            <dbl>
-#>  1 0920100 Nort… CT    North… New Eng…  112848             82.7            2.50 
-#>  2 2300900 Cumb… ME    North… New Eng…  143447             89.6            0.995
-#>  3 3401902 Unio… NJ    North… Middle …  101690             70.2            4.59 
-#>  4 3600704 Cayu… NY    North… Middle …  109699             88.3            2.23 
-#>  5 3401903 Unio… NJ    North… Middle …  117656             41.7           17.0  
-#>  6 4200801 Luze… PA    North… Middle …  128152             87.6            2.87 
-#>  7 3400501 Pass… NJ    North… Middle …  140397             29.5            5.08 
-#>  8 3400601 Huds… NJ    North… Middle …  158078             30.4            7.32 
-#>  9 3604112 NYC-… NY    North… Middle …  199120             20.4            7.43 
-#> 10 1802402 Mari… IN    Midwe… East No…  110681             64.7           20.6  
+#>  1 2500605 Midd… MA    North… New Eng…  113411            54.2             5.23 
+#>  2 2300900 Cumb… ME    North… New Eng…  143447            89.6             0.995
+#>  3 3401902 Unio… NJ    North… Middle …  101690            70.2             4.59 
+#>  4 3604308 NYC-… NY    North… Middle …  109719            29.9            45.1  
+#>  5 4203012 Buck… PA    North… Middle …  117673            85.0             2.12 
+#>  6 4200801 Luze… PA    North… Middle …  128152            87.6             2.87 
+#>  7 3400501 Pass… NJ    North… Middle …  140397            29.5             5.08 
+#>  8 4203227 Phil… PA    North… Middle …  158337             7.78           83.2  
+#>  9 3604305 NYC-… NY    North… Middle …  201036             3.22           50.0  
+#> 10 1802402 Mari… IN    Midwe… East No…  110681            64.7            20.6  
 #> # ℹ 40 more rows
 #> # ℹ 19 more variables: Pop_Pct_AIAN_NH <dbl>, Pop_Pct_Asian_NH <dbl>,
 #> #   Pop_Pct_NHPI_NH <dbl>, Pop_Pct_Other_NH <dbl>, Pop_Pct_Hispanic <dbl>,
@@ -99,7 +99,7 @@ puma_2023 |>
 #> Frame size: 2462
 #> Sample size: 50
 #> Sampling interval (k): 49.24
-#> Random start (r): 31.5408199421596
+#> Random start (r): 11.6371351429727
 #> # A tidytable: 2,462 × 28
 #>    GEOID   Name  State Region Division Pop_Tot Pop_Pct_White_NH Pop_Pct_Black_NH
 #>    <chr>   <chr> <chr> <fct>  <fct>      <dbl>            <dbl>            <dbl>

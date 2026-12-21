@@ -6,6 +6,8 @@ Primary functions
 
 - [`allocate()`](https://rtiinternational.github.io/SampleSelectR/reference/allocate.md)
   : Sample allocation
+- [`identify_setaside_certainty()`](https://rtiinternational.github.io/SampleSelectR/reference/identify_setaside_certainty.md)
+  : Identify certainty units to set aside before PPS sampling
 - [`select_sample()`](https://rtiinternational.github.io/SampleSelectR/reference/select_sample.md)
   : Sample selection function
 
