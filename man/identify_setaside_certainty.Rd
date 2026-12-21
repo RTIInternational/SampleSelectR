@@ -55,14 +55,20 @@ original \code{mos} for non-certainty units and 1 for certainty units.}
 \item{CertaintyStratum}{The new stratum: \code{certainty_label} for
 certainty units. For non-certainty units, the original stratum
 values (joined with \code{"_"} if there are several strata variables),
-or \code{"Noncertainty"} if \code{strata} is NULL.}
+or \code{"Noncertainty"} if \code{strata} is NULL. A character variable,
+unless every strata variable is a factor: then it is a factor with
+\code{certainty_label} as the first level, followed by the original
+levels (one strata variable) or by the combinations of levels on
+the frame in level order (several strata variables).}
 }}
 \item{n}{A sample size table with columns \code{strata_var} and
 \code{sample_size}. Non-certainty strata have their sample size reduced by
 the number of certainty units set aside from them, and the certainty
 stratum's sample size is the number of certainty units. Strata with no
 units left are dropped, and the certainty stratum is included only if
-there are certainty units.}
+there are certainty units. If the new strata variable is a factor, this
+column is a factor with the same levels, and the rows are in level
+order.}
 }
 }
 \description{

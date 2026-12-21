@@ -243,3 +243,128 @@ test_that("strata values that join to the same label give an error", {
     "same label for different strata"
   )
 })
+
+test_that("factor strata give a factor with the certainty level first", {
+  frame <- data.frame(
+    id = 1:24,
+    region = factor(rep(c("B", "A"), each = 12), levels = c("B", "A", "C")),
+    mos = c(60, 25, rep(1.5, 10), rep(2, 11), 78)
+  )
+  sizes <- data.frame(region = factor(c("B", "A")), sample_size = c(3, 2))
+  res <- suppressMessages(
+    identify_setaside_certainty(frame, n = sizes, mos = "mos", strata = "region")
+  )
+  # original levels are kept, including the unused "C", in their order
+  expect_s3_class(res$frame$CertaintyStratum, "factor")
+  expect_equal(levels(res$frame$CertaintyStratum), c("Certainty", "B", "A", "C"))
+  expect_equal(
+    as.character(res$frame$CertaintyStratum),
+    c("Certainty", "Certainty", rep("B", 10), rep("A", 11), "Certainty")
+  )
+  # the sample size table has the same levels and is in level order
+  expect_s3_class(res$n$CertaintyStratum, "factor")
+  expect_equal(levels(res$n$CertaintyStratum), c("Certainty", "B", "A", "C"))
+  expect_equal(as.character(res$n$CertaintyStratum), c("Certainty", "B", "A"))
+  expect_equal(res$n$sample_size, c(3, 1, 1))
+})
+
+test_that("several factor strata give a factor of level combinations", {
+  # three units per stratum; only the unit with MOS 50 in N_x is a certainty
+  # (2 * 50 / 52 = 1.92, then 1 * 1 / 2 = 0.5 for the other two)
+  frame <- data.frame(
+    id = 1:12,
+    r = factor(rep(c("N", "S"), each = 6), levels = c("S", "N")),
+    u = factor(rep(rep(c("x", "y"), each = 3), 2), levels = c("y", "x")),
+    mos = c(1, 1, 50, rep(1, 9))
+  )
+  sizes <- data.frame(
+    r = c("S", "S", "N", "N"),
+    u = c("y", "x", "y", "x"),
+    sample_size = c(1, 1, 1, 2)
+  )
+  res <- suppressMessages(
+    identify_setaside_certainty(frame, n = sizes, mos = "mos", strata = c("r", "u"))
+  )
+  expect_equal(
+    levels(res$frame$CertaintyStratum),
+    c("Certainty", "S_y", "S_x", "N_y", "N_x")
+  )
+  expect_equal(as.character(res$n$CertaintyStratum), c("Certainty", "S_y", "S_x", "N_y", "N_x"))
+  expect_equal(res$n$sample_size, c(1, 1, 1, 1, 1))
+})
+
+test_that("character and mixed strata still give a character variable", {
+  frame <- data.frame(
+    id = 1:4,
+    r = factor(c("A", "A", "B", "B")),
+    u = c("x", "x", "x", "x"),
+    mos = 1
+  )
+  sizes <- data.frame(r = c("A", "B"), u = "x", sample_size = 1)
+  res <- suppressMessages(
+    identify_setaside_certainty(frame, n = sizes, mos = "mos", strata = c("r", "u"))
+  )
+  expect_type(res$frame$CertaintyStratum, "character")
+  expect_type(res$n$CertaintyStratum, "character")
+})
+
+test_that("an unused factor level matching the certainty label gives an error", {
+  frame <- data.frame(
+    id = 1:4,
+    region = factor(c("A", "A", "B", "B"), levels = c("A", "B", "Certainty")),
+    mos = 1
+  )
+  sizes <- data.frame(region = c("A", "B"), sample_size = 1)
+  expect_error(
+    suppressMessages(
+      identify_setaside_certainty(frame, n = sizes, mos = "mos", strata = "region")
+    ),
+    "label for certainty units"
+  )
+})
+
+test_that("factor output can be passed to select_sample", {
+  frame <- county_2023 |>
+    tidytable::mutate(Region = factor(Region, levels = c("West", "South", "Midwest", "Northeast")))
+  sizes <- data.frame(
+    Region = c("Northeast", "Midwest", "South", "West"),
+    sample_size = 50
+  )
+  res <- suppressMessages(
+    identify_setaside_certainty(frame, n = sizes, mos = "Pop_Tot", strata = "Region")
+  )
+  set.seed(8675309)
+  samp <- suppressMessages(
+    select_sample(
+      res$frame,
+      method = "sys_pps",
+      n = res$n,
+      strata = "CertaintyStratum",
+      mos = "CertaintyMOS"
+    )
+  )
+  expect_equal(sum(samp$NumberHits), 200)
+  expect_true(all(samp$SamplingWeight[samp$Certainty] == 1))
+  expect_s3_class(samp$CertaintyStratum, "factor")
+})
+
+test_that("numeric strata give a character variable", {
+  frame <- data.frame(
+    id = 1:24,
+    region = rep(c(2, 10), each = 12),
+    mos = c(60, 25, rep(1.5, 10), rep(2, 11), 78)
+  )
+  sizes <- data.frame(region = c(2, 10), sample_size = c(3, 2))
+  res <- suppressMessages(
+    identify_setaside_certainty(frame, n = sizes, mos = "mos", strata = "region")
+  )
+  expect_type(res$frame$CertaintyStratum, "character")
+  expect_equal(
+    res$frame$CertaintyStratum,
+    c("Certainty", "Certainty", rep("2", 10), rep("10", 11), "Certainty")
+  )
+  expect_equal(res$n$CertaintyStratum, c("2", "10", "Certainty"))
+  expect_equal(res$n$sample_size, c(1, 1, 3))
+  # the original numeric strata variable is unchanged
+  expect_equal(res$frame$region, frame$region)
+})

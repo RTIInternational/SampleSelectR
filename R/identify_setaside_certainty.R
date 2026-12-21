@@ -48,14 +48,20 @@
 #'       \item{CertaintyStratum}{The new stratum: `certainty_label` for
 #'         certainty units. For non-certainty units, the original stratum
 #'         values (joined with `"_"` if there are several strata variables),
-#'         or `"Noncertainty"` if `strata` is NULL.}
+#'         or `"Noncertainty"` if `strata` is NULL. A character variable,
+#'         unless every strata variable is a factor: then it is a factor with
+#'         `certainty_label` as the first level, followed by the original
+#'         levels (one strata variable) or by the combinations of levels on
+#'         the frame in level order (several strata variables).}
 #'     }}
 #'   \item{n}{A sample size table with columns `strata_var` and
 #'     `sample_size`. Non-certainty strata have their sample size reduced by
 #'     the number of certainty units set aside from them, and the certainty
 #'     stratum's sample size is the number of certainty units. Strata with no
 #'     units left are dropped, and the certainty stratum is included only if
-#'     there are certainty units.}
+#'     there are certainty units. If the new strata variable is a factor, this
+#'     column is a factor with the same levels, and the rows are in level
+#'     order.}
 #' }
 #'
 #' @examples
@@ -171,7 +177,24 @@ identify_setaside_certainty <- function(frame, n, mos, strata = NULL, threshold 
     }
     n_by_label <- stats::setNames(ss, n_label)
   }
-  if (certainty_label %in% names(n_by_label)) {
+
+  # If every strata variable is a factor, the new strata variable is a factor
+  # with the certainty label as its first level, followed by the original
+  # levels (one factor), or by the combinations of levels present on the
+  # frame in level order (several factors)
+  strata_levels <- NULL
+  if (!is.null(strata) && all(vapply(strata, function(v) is.factor(frame[[v]]), logical(1)))) {
+    if (length(strata) == 1) {
+      strata_levels <- levels(frame[[strata]])
+    } else {
+      strata_levels <- levels(interaction(
+        as.data.frame(frame)[strata],
+        sep = "_", lex.order = TRUE, drop = TRUE
+      ))
+    }
+  }
+
+  if (certainty_label %in% c(names(n_by_label), strata_levels)) {
     stop(
       "A stratum is labeled '", certainty_label, "', which is the label for certainty units. ",
       "Choose another label with `certainty_label`."
@@ -203,12 +226,6 @@ identify_setaside_certainty <- function(frame, n, mos, strata = NULL, threshold 
   #### Build outputs ####
   stratum_out <- ifelse(certainty, certainty_label, stratum_label)
   mos_out <- ifelse(certainty, 1, frame[[mos]])
-  frame_out <- frame |>
-    tidytable::mutate(
-      !!flag_var := .env$certainty,
-      !!mos_var := .env$mos_out,
-      !!strata_var := .env$stratum_out
-    )
 
   # Keep non-certainty strata that still have units, then the certainty stratum
   remaining <- names(n_out)[names(n_out) %in% stratum_out]
@@ -216,7 +233,24 @@ identify_setaside_certainty <- function(frame, n, mos, strata = NULL, threshold 
   if (any(certainty)) {
     n_tab <- rbind(n_tab, data.frame(stratum = certainty_label, sample_size = sum(certainty)))
   }
+
+  # Factor strata: same levels on the frame and the sample size table, with the
+  # table sorted in level order (certainty stratum first)
+  if (!is.null(strata_levels)) {
+    all_levels <- c(certainty_label, strata_levels)
+    stratum_out <- factor(stratum_out, levels = all_levels)
+    n_tab$stratum <- factor(n_tab$stratum, levels = all_levels)
+    n_tab <- n_tab[order(n_tab$stratum), ]
+    rownames(n_tab) <- NULL
+  }
   names(n_tab)[1] <- strata_var
+
+  frame_out <- frame |>
+    tidytable::mutate(
+      !!flag_var := .env$certainty,
+      !!mos_var := .env$mos_out,
+      !!strata_var := .env$stratum_out
+    )
 
   list(frame = frame_out, n = tidytable::as_tidytable(n_tab))
 }
