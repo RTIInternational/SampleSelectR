@@ -100,8 +100,8 @@ check_string_mos <- function(mos, frame) {
     stop(paste0("The vector '", mos, "' must have no missing values."))
   }
 
-  if (any(mos_vector < 0)) {
-    stop(paste0("The vector '", mos, "' must have all non-negative values."))
+  if (any(mos_vector <= 0)) {
+    stop(paste0("The vector '", mos, "' must have all positive values (greater than 0)."))
   }
 
   invisible(TRUE)

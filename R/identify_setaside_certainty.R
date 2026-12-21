@@ -102,9 +102,6 @@ identify_setaside_certainty <- function(frame, n, mos, strata = NULL, threshold 
     stop("`mos` must be a character string of length 1.")
   }
   check_string_mos(mos, frame)
-  if (any(frame[[mos]] <= 0)) {
-    stop("The measure of size '", mos, "' must be greater than 0 for every unit on the frame.")
-  }
   if (!is.numeric(threshold) || length(threshold) != 1 || is.na(threshold) || threshold <= 0) {
     stop("`threshold` must be a single positive number.")
   }
