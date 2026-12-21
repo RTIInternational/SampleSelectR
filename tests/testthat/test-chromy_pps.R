@@ -45,3 +45,39 @@ test_that("chromy hits within correct range for PNR case", {
     "Number of hits for PNR is not exactly 0 or 1"
   )
 })
+
+chromy_pps_hits <- function(frame, n, reps) {
+  sim_hits(
+    function() chromy_pps(frame, n, mos = "mos", outall = TRUE)$NumberHits,
+    reps = reps
+  )
+}
+
+test_that("chromy_pps hits match expected hits, PNR case", {
+  skip_on_cran()
+  set.seed(8675309)
+  frame <- data.frame(id = 1:8, mos = c(3, 1, 2, 5, 4, 1, 2, 6))
+  n <- 3
+  expected <- n * frame$mos / sum(frame$mos)
+  hits <- chromy_pps_hits(frame, n, reps = 1000)
+  expect_true(all(colSums(hits) == n))
+  expect_hits_in_range(hits, expected)
+  expect_hits_near(hits, expected)
+})
+
+test_that("chromy_pps hits match expected hits, PMR case", {
+  skip_on_cran()
+  set.seed(8675309)
+  frame <- data.frame(id = 1:8, mos = c(30, 1, 2, 3, 4, 5, 6, 9))
+  n <- 3
+  expected <- n * frame$mos / sum(frame$mos)
+  hits <- chromy_pps_hits(frame, n, reps = 1000)
+  expect_true(all(colSums(hits) == n))
+  expect_hits_in_range(hits, expected)
+  expect_hits_near(hits, expected)
+})
+
+test_that("chromy_pps requires a measure of size greater than 0", {
+  frame <- data.frame(id = 1:4, mos = c(3, 0, 4, 2))
+  expect_error(chromy_pps(frame, 2, mos = "mos"), "greater than 0")
+})

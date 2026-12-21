@@ -13,6 +13,7 @@ sys_sim <- function(N, n, reps) {
 }
 
 test_that("sys can select every row, integer interval (#15)", {
+  skip_on_cran()
   set.seed(8675309)
   res <- sys_sim(N = 10, n = 2, reps = 1000)
   expect_true(all(res$rate > 0))
@@ -22,6 +23,7 @@ test_that("sys can select every row, integer interval (#15)", {
 })
 
 test_that("sys can select every row, fractional interval (#15)", {
+  skip_on_cran()
   set.seed(8675309)
   res <- sys_sim(N = 10, n = 3, reps = 1000)
   expect_true(all(res$rate > 0))
