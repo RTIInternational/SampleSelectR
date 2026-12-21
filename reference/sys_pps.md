@@ -25,8 +25,8 @@ sys_pps(frame, n, mos, outall = FALSE, curstrat = NULL)
 
   The measure of size, the parameter expects a character string to
   indicate the variable to be use as the measure of size. The variable
-  must exists on the frame and be non-missing and non-negative numeric
-  variable.
+  must exists on the frame and be a non-missing numeric variable with
+  all values greater than 0.
 
 - outall:
 
