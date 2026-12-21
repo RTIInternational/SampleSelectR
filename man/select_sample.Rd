@@ -28,7 +28,7 @@ plus a column with the sample size (\code{sample_size}) which is a positive inte
 
 \item{strata}{A vector of characters with variable names of strata. Default is NULL.}
 
-\item{mos}{A character string defining the variable name on the frame for the measure of size. If not NULL, must have method = c("sys_pps", "chromy_pps").
+\item{mos}{A character string defining the variable name on the frame for the measure of size. If not NULL, must have method = c("sys_pps", "chromy_pps"), and the variable must be numeric, non-missing, and greater than 0.
 If NULL, must have method=c("srs", "sys"). Default is NULL.}
 
 \item{sort_vars}{A vector of characters indicating the variables that should be used to sort the frame. If not NULL, cannot have method = "srs".

@@ -145,3 +145,15 @@ test_that("n on frame does not cause issue - sys", {
     samp2
   )
 })
+
+test_that("select_sample requires a measure of size greater than 0", {
+  frame <- data.frame(id = 1:4, mos = c(3, 0, 4, 2))
+  expect_error(
+    select_sample(frame, "sys_pps", n = 2, mos = "mos"),
+    "greater than 0"
+  )
+  expect_error(
+    select_sample(frame, "chromy_pps", n = 2, mos = "mos"),
+    "greater than 0"
+  )
+})
