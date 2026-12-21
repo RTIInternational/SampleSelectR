@@ -2,6 +2,7 @@
 
 export(allocate)
 export(chromy_pps)
+export(identify_setaside_certainty)
 export(select_sample)
 export(serp_sort)
 export(srs)

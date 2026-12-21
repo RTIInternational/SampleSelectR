@@ -10,6 +10,7 @@ reference:
     desc: Primary functions
     contents:
       - allocate
+      - identify_setaside_certainty
       - select_sample
 
 
