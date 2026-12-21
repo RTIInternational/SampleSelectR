@@ -45,7 +45,9 @@ sys <- function(frame, n, curstrat = NULL, outall = FALSE) {
   # Sampling method
   k <- N / n # Sampling interval
 
-  r <- runif(1, 1, k+1) # Random start between 1 and k
+  # Random start in [1, k + 1) so that floor() gives each of the first k
+  # rows an equal chance of being the starting row
+  r <- runif(1, 1, k + 1)
 
   selectedVector <- floor(r + k * (0:(n - 1))) # Selected row indices
 
