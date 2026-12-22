@@ -39,7 +39,7 @@ Default is NULL.}
 with sort_var; i.e., both must be NULL or both must be not NULL. Default is NULL.}
 }
 \value{
-A tidytable object containing the entire frame with a selection indicator or just the sample, dependent on the value of outall.
+An object of the same class as \code{frame} (\code{data.frame}, \code{tibble}, or \code{data.table}) containing the entire frame with a selection indicator or just the sample, dependent on the value of outall. If strata is not NULL, the strata variables are the first columns.
 Selection probability and sampling weight are also included. May include various summary messages to the console when applicable for
 certain sampling methods.
 }

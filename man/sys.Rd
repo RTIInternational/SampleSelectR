@@ -16,13 +16,11 @@ sys(frame, n, curstrat = NULL, outall = FALSE)
 \item{outall}{logical indicator for whether full frame is returned or just the sample}
 }
 \value{
-a \code{data.table} with the original columns plus:
+An object of the same class as \code{frame} (\code{data.frame}, \code{tibble}, or \code{data.table}) with the original columns plus:
 \describe{
+\item{SelectionIndicator}{TRUE if selected, FALSE otherwise. Only included if \code{outall = TRUE}.}
 \item{SelectionProbability}{Equal to n / N for all units.}
-\item{SamplingWeight}{Equal to N / n for all units.}
-\item{SelectionIndicator}{TRUE if selected, FALSE otherwise.-only included if \code{outall=TRUE}}
-\item{NumberHits}{1 if selected, 0 otherwise.}
-\item{ExpectedHits}{Equal to SelectionProbability.}
+\item{SamplingWeight}{Equal to N / n for selected units, NA otherwise.}
 }
 }
 \description{
@@ -30,15 +28,12 @@ Draws a systematic sample of size \code{n} from a data frame. Each unit has an e
 }
 \examples{
 
-# Sort by REGION, DIVISION, and Pop_Tot, then take a sample
-puma_2023 |>
-  tidytable::arrange(Region, Division, Pop_Tot) |>
-  sys(n = 50, outall = FALSE)
+# Sort by Region, Division, and Pop_Tot, then take a sample
+puma_sorted <- puma_2023[order(puma_2023$Region, puma_2023$Division, puma_2023$Pop_Tot), ]
+sys(puma_sorted, n = 50, outall = FALSE)
 
 # Return full dataset with selection indicators
-puma_2023 |>
-  tidytable::arrange(Region, Division, Pop_Tot) |>
-  sys(n = 50, outall = TRUE)
+sys(puma_sorted, n = 50, outall = TRUE)
 
 
 }

@@ -21,17 +21,15 @@
 #' # LA county will be selected two or three times based on expected hits
 #' # Cook, Harris, and Maricopa will be selected one or two times based on expected hits
 #'
-#' county_2023 |>
-#'   tidytable::select(GEOID, Name, Pop_Tot) |>
-#'   chromy_pps(n = 75, mos = "Pop_Tot") |>
-#'   tidytable::arrange(desc(ExpectedHits))
+#' counties <- county_2023[c("GEOID", "Name", "Pop_Tot")]
 #'
-#' county_2023 |>
-#'   tidytable::select(GEOID, Name, Pop_Tot) |>
-#'   chromy_pps(n = 75, mos = "Pop_Tot", outall = TRUE) |>
-#'   tidytable::arrange(desc(ExpectedHits))
+#' samp <- chromy_pps(counties, n = 75, mos = "Pop_Tot")
+#' samp[order(samp$ExpectedHits, decreasing = TRUE), ]
 #'
-#' @return Returns an object of type tidytable that contains
+#' samp_all <- chromy_pps(counties, n = 75, mos = "Pop_Tot", outall = TRUE)
+#' samp_all[order(samp_all$ExpectedHits, decreasing = TRUE), ]
+#'
+#' @return Returns an object of the same class as `frame` (`data.frame`, `tibble`, or `data.table`) that contains
 #' the weight, expected hits (selection probability for nonreplacement designs), and
 #' number of hits plus all original variables.
 #' Include a SelectionIndicator variable if outall=TRUE
@@ -48,29 +46,22 @@ chromy_pps <- function(frame, n, mos, outall = FALSE, curstrat = NULL) {
   check_string_mos(mos, frame)
 
   N <- nrow(frame)
-  exphits <- n * frame[[mos]] / sum(frame[[mos]])
+  out <- as_plain_df(frame)
+  exphits <- n * out[[mos]] / sum(out[[mos]])
 
-  frame_hits <-
-    frame |>
-    tidytable::mutate(
-      ExpectedHits = .env$exphits,
-      NumberHits = chromy_inner(.env$exphits),
-      SelectionIndicator = .data$NumberHits > 0,
-      SamplingWeight = ifelse(.data$SelectionIndicator, 1 / .data$ExpectedHits, NA),
-    )
+  out$ExpectedHits <- exphits
+  out$NumberHits <- chromy_inner(exphits)
+  out$SelectionIndicator <- out$NumberHits > 0
+  out$SamplingWeight <- ifelse(out$SelectionIndicator, 1 / out$ExpectedHits, NA)
 
   # Output to screen
   Sampling_Output(n, N, curstrat = curstrat)
 
-  if (outall) {
-    return(frame_hits)
-  } else {
-    sample_out <- frame_hits |>
-      tidytable::filter(.data$SelectionIndicator) |>
-      tidytable::select(-tidytable::all_of("SelectionIndicator"))
-
-    return(sample_out)
+  if (!outall) {
+    out <- out[out$SelectionIndicator, , drop = FALSE]
+    out$SelectionIndicator <- NULL
   }
+  restore_class(out, frame)
 }
 
 #' Select a sequential PPS sample given expected number of hits

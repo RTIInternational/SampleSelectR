@@ -325,7 +325,7 @@ test_that("an unused factor level matching the certainty label gives an error", 
 
 test_that("factor output can be passed to select_sample", {
   frame <- county_2023 |>
-    tidytable::mutate(Region = factor(Region, levels = c("West", "South", "Midwest", "Northeast")))
+    transform(Region = factor(Region, levels = c("West", "South", "Midwest", "Northeast")))
   sizes <- data.frame(
     Region = c("Northeast", "Midwest", "South", "West"),
     sample_size = 50

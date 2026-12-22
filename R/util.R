@@ -250,3 +250,70 @@ Sampling_Output <- function(n, N, k = NULL, r = NULL, curstrat = NULL) {
 
   invisible(NULL)
 }
+
+#' Convert a data frame, tibble, or data.table to a plain data.frame
+#'
+#' The package works on plain data.frames internally, so base R subsetting
+#' behaves the same whatever the user passed in.
+#' @param x A data.frame, tibble, or data.table.
+#' @return A data.frame with default row names.
+#' @noRd
+as_plain_df <- function(x) {
+  x <- as.data.frame(x)
+  rownames(x) <- NULL
+  x
+}
+
+#' Return a result in the same class as the user's input
+#'
+#' A data.table (or tidytable) input gives a data.table (or tidytable), a
+#' tibble gives a tibble, and anything else gives a plain data.frame. Grouped
+#' tibbles come back ungrouped.
+#' @param out A plain data.frame.
+#' @param template The user's input, whose class to match.
+#' @return `out`, with the class of `template`.
+#' @noRd
+restore_class <- function(out, template) {
+  rownames(out) <- NULL
+  if (inherits(template, "data.table")) {
+    # data.table is in Suggests: a data.table input means it is installed
+    out <- data.table::as.data.table(out)
+    if (inherits(template, "tidytable")) {
+      data.table::setattr(out, "class", c("tidytable", "tbl", "data.table", "data.frame"))
+    }
+    return(out)
+  }
+  if (inherits(template, "tbl_df")) {
+    return(tibble::as_tibble(out))
+  }
+  out
+}
+
+#' Build one key per row from the strata variables
+#'
+#' Rows with the same values on every strata variable get the same key. Numbers
+#' are written with 17 significant digits so distinct values never share a
+#' key, and NA gets its own marker.
+#' @param df A data.frame.
+#' @param strata Character vector of strata variable names.
+#' @return A character vector with one key per row of `df`.
+#' @noRd
+strata_key <- function(df, strata) {
+  parts <- lapply(strata, function(v) {
+    x <- df[[v]]
+    key <- if (is.double(x)) sprintf("%.17g", x) else as.character(x)
+    key[is.na(x)] <- "\001NA"
+    key
+  })
+  do.call(paste, c(parts, sep = "\r"))
+}
+
+#' Describe strata as text, one entry per row: "var1=value1, var2=value2"
+#' @param df A data.frame of strata values.
+#' @param sep Separator between a variable name and its value.
+#' @return A character vector with one entry per row of `df`.
+#' @noRd
+strata_text <- function(df, sep = "=") {
+  parts <- lapply(names(df), function(v) paste(v, df[[v]], sep = sep))
+  do.call(paste, c(parts, sep = ", "))
+}

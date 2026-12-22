@@ -275,32 +275,23 @@ region.
 ``` r
 set.seed(8675309)
 
-ipeds_summary <- ipeds |>
-  tidytable::summarize(
-    N = tidytable::n(),
-    .by = "OBEREG"
-  ) |>
-  tidytable::ungroup()
+ipeds_summary <- as.data.frame(table(OBEREG = ipeds$OBEREG), responseName = "N")
 
 ipeds_summary
-#> # A tidytable: 10 × 2
-#>    OBEREG                                                         N
-#>    <fct>                                                      <int>
-#>  1 U.S. Service schools                                           7
-#>  2 New England (CT, ME, MA, NH, RI, VT)                         299
-#>  3 Mid East (DE, DC, MD, NJ, NY, PA)                            971
-#>  4 Great Lakes (IL, IN, MI, OH, WI)                             851
-#>  5 Plains (IA, KS, MN, MO, NE, ND, SD)                          468
-#>  6 Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV)  1467
-#>  7 Southwest (AZ, NM, OK, TX)                                   633
-#>  8 Rocky Mountains (CO, ID, MT, UT, WY)                         216
-#>  9 Far West (AK, CA, HI, NV, OR, WA)                            870
-#> 10 Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)    132
+#>                                                        OBEREG    N
+#> 1                                        U.S. Service schools    7
+#> 2                        New England (CT, ME, MA, NH, RI, VT)  299
+#> 3                           Mid East (DE, DC, MD, NJ, NY, PA)  971
+#> 4                            Great Lakes (IL, IN, MI, OH, WI)  851
+#> 5                         Plains (IA, KS, MN, MO, NE, ND, SD)  468
+#> 6  Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV) 1467
+#> 7                                  Southwest (AZ, NM, OK, TX)  633
+#> 8                        Rocky Mountains (CO, ID, MT, UT, WY)  216
+#> 9                           Far West (AK, CA, HI, NV, OR, WA)  870
+#> 10  Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)  132
 
 ipeds_alloc <- ipeds_summary |>
-  tidytable::mutate(
-    sample_size = allocate("proportional", N.h = N, n.samp = 500)
-  )
+  transform(sample_size = allocate("proportional", N.h = N, n.samp = 500))
 #> Sample allocation of 500 using proportional with the relevant inputs:
 #>   N.h = 7, 299, 971, 851, 468, 1467, 633, 216, 870, 132
 #> 
@@ -308,19 +299,17 @@ ipeds_alloc <- ipeds_summary |>
 #>  rounded = 2, 25, 82, 72, 40, 124, 53, 18, 73, 11
 
 ipeds_alloc
-#> # A tidytable: 10 × 3
-#>    OBEREG                                                         N sample_size
-#>    <fct>                                                      <int>       <int>
-#>  1 U.S. Service schools                                           7           2
-#>  2 New England (CT, ME, MA, NH, RI, VT)                         299          25
-#>  3 Mid East (DE, DC, MD, NJ, NY, PA)                            971          82
-#>  4 Great Lakes (IL, IN, MI, OH, WI)                             851          72
-#>  5 Plains (IA, KS, MN, MO, NE, ND, SD)                          468          40
-#>  6 Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV)  1467         124
-#>  7 Southwest (AZ, NM, OK, TX)                                   633          53
-#>  8 Rocky Mountains (CO, ID, MT, UT, WY)                         216          18
-#>  9 Far West (AK, CA, HI, NV, OR, WA)                            870          73
-#> 10 Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)    132          11
+#>                                                        OBEREG    N sample_size
+#> 1                                        U.S. Service schools    7           2
+#> 2                        New England (CT, ME, MA, NH, RI, VT)  299          25
+#> 3                           Mid East (DE, DC, MD, NJ, NY, PA)  971          82
+#> 4                            Great Lakes (IL, IN, MI, OH, WI)  851          72
+#> 5                         Plains (IA, KS, MN, MO, NE, ND, SD)  468          40
+#> 6  Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV) 1467         124
+#> 7                                  Southwest (AZ, NM, OK, TX)  633          53
+#> 8                        Rocky Mountains (CO, ID, MT, UT, WY)  216          18
+#> 9                           Far West (AK, CA, HI, NV, OR, WA)  870          73
+#> 10  Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)  132          11
 ```
 
 ### Sampling
@@ -335,7 +324,7 @@ sample. To do this, we also set a seed.
 ipeds_srs <- ipeds |>
   select_sample(
     method = "srs",
-    n = tidytable::select(ipeds_alloc, OBEREG, sample_size),
+    n = ipeds_alloc[c("OBEREG", "sample_size")],
     strata = "OBEREG"
   )
 #> Stratum: OBEREG = Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV)
@@ -370,7 +359,7 @@ ipeds_srs <- ipeds |>
 #> --Sample size: 11
 
 ipeds_srs
-#> # A tidytable: 500 × 18
+#> # A tibble: 500 × 18
 #>    OBEREG      UNITID INSTNM STABBR  FIPS ICLEVEL SECTOR LOCALE DEGGRANT HLOFFER
 #>    <fct>        <dbl> <chr>  <chr>  <dbl> <fct>   <fct>  <fct>  <fct>    <fct>  
 #>  1 Southeast … 101028 Chatt… AL         1 At lea… Publi… Subur… Degree-… At lea…
@@ -393,7 +382,7 @@ ipeds_srs
 ipeds_pps <- ipeds |>
   select_sample(
     method = "sys_pps",
-    n = tidytable::select(ipeds_alloc, OBEREG, sample_size),
+    n = ipeds_alloc[c("OBEREG", "sample_size")],
     strata = "OBEREG",
     mos = "ENRTOT",
     sort_vars = "SECTOR",
@@ -451,7 +440,7 @@ ipeds_pps <- ipeds |>
 #> --Random start (r): 1613.78791611839
 
 ipeds_pps
-#> # A tidytable: 473 × 19
+#> # A tibble: 473 × 19
 #>    OBEREG      UNITID INSTNM STABBR  FIPS ICLEVEL SECTOR LOCALE DEGGRANT HLOFFER
 #>    <fct>        <dbl> <chr>  <chr>  <dbl> <fct>   <fct>  <fct>  <fct>    <fct>  
 #>  1 Southeast … 100706 Unive… AL         1 Four o… Publi… City:… Degree-… Doctor…

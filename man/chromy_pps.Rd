@@ -19,7 +19,7 @@ chromy_pps(frame, n, mos, outall = FALSE, curstrat = NULL)
 \item{curstrat}{A character variable that specifies the current strata, only used as an assertion for the n == N test.}
 }
 \value{
-Returns an object of type tidytable that contains
+Returns an object of the same class as \code{frame} (\code{data.frame}, \code{tibble}, or \code{data.table}) that contains
 the weight, expected hits (selection probability for nonreplacement designs), and
 number of hits plus all original variables.
 Include a SelectionIndicator variable if outall=TRUE
@@ -34,15 +34,13 @@ This is a minimum replacement method as discussed in Chromy (1979).
 # LA county will be selected two or three times based on expected hits
 # Cook, Harris, and Maricopa will be selected one or two times based on expected hits
 
-county_2023 |>
-  tidytable::select(GEOID, Name, Pop_Tot) |>
-  chromy_pps(n = 75, mos = "Pop_Tot") |>
-  tidytable::arrange(desc(ExpectedHits))
+counties <- county_2023[c("GEOID", "Name", "Pop_Tot")]
 
-county_2023 |>
-  tidytable::select(GEOID, Name, Pop_Tot) |>
-  chromy_pps(n = 75, mos = "Pop_Tot", outall = TRUE) |>
-  tidytable::arrange(desc(ExpectedHits))
+samp <- chromy_pps(counties, n = 75, mos = "Pop_Tot")
+samp[order(samp$ExpectedHits, decreasing = TRUE), ]
+
+samp_all <- chromy_pps(counties, n = 75, mos = "Pop_Tot", outall = TRUE)
+samp_all[order(samp_all$ExpectedHits, decreasing = TRUE), ]
 
 }
 \references{

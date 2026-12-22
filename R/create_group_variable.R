@@ -3,7 +3,7 @@
 #' Given a data frame and a vector of variables, creates a new variable that assigns a unique ID to each group of rows that have the same values
 #' for the given variables. The function will return the data frame with the new id variable added.
 #'
-#' @param .data A data frame, tibble, or data.table. No default.
+#' @param .data A data frame. No default.
 #'
 #' @param groupvars A vector of character variables which are the names of the columns to sort on. No default.
 #'
@@ -12,7 +12,9 @@
 #' @param call The call to name in the error; defaults to the calling function
 #'   (e.g., `serp_sort()`), since this function is internal.
 #'
-#' @return A copy of the input data with the addition of the grouping ID variable
+#' @return A copy of the input data with the addition of the grouping ID
+#'   variable. Groups are numbered 1, 2, ... in the order they first appear in
+#'   the data, and missing values form their own group.
 #'
 #' @noRd
 
@@ -26,11 +28,14 @@ create_group_variable <- function(.data, groupvars, groupid, call = rlang::calle
     call = call
   )
 
-  # Create grouping variable based on current group id from groupvars
-  .data2 <- .data |>
-    tidytable::group_by(tidytable::all_of(groupvars)) |>
-    tidytable::mutate(!!groupid := tidytable::cur_group_id()) |>
-    tidytable::ungroup()
+  # Code each variable by exact value (match() treats NA as its own value),
+  # then number each combination of codes in order of first appearance
+  codes <- lapply(groupvars, function(v) {
+    x <- .data[[v]]
+    match(x, unique(x))
+  })
+  key <- do.call(paste, c(codes, sep = "\r"))
+  .data[[groupid]] <- match(key, unique(key))
 
-  return(.data2)
+  .data
 }

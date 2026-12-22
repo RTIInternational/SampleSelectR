@@ -7,28 +7,23 @@
 #' @param curstrat Character or NULL. Optional stratum name for printing messages.
 #' @param outall logical indicator for whether full frame is returned or just the sample
 #'
-#' @return a `data.table` with the original columns plus:
+#' @return An object of the same class as `frame` (`data.frame`, `tibble`, or `data.table`) with the original columns plus:
 #' \describe{
+#'   \item{SelectionIndicator}{TRUE if selected, FALSE otherwise. Only included if \code{outall = TRUE}.}
 #'   \item{SelectionProbability}{Equal to n / N for all units.}
-#'   \item{SamplingWeight}{Equal to N / n for all units.}
-#'   \item{SelectionIndicator}{TRUE if selected, FALSE otherwise.-only included if \code{outall=TRUE}}
-#'   \item{NumberHits}{1 if selected, 0 otherwise.}
-#'   \item{ExpectedHits}{Equal to SelectionProbability.}
+#'   \item{SamplingWeight}{Equal to N / n for selected units, NA otherwise.}
 #' }
 #'
 #'
 #' @references Kalton, G. (1983). *Introduction to Survey Sampling*. SAGE Publications. https://doi.org/10.4135/9781412984683
 #' @examples
 #'
-#' # Sort by REGION, DIVISION, and Pop_Tot, then take a sample
-#' puma_2023 |>
-#'   tidytable::arrange(Region, Division, Pop_Tot) |>
-#'   sys(n = 50, outall = FALSE)
+#' # Sort by Region, Division, and Pop_Tot, then take a sample
+#' puma_sorted <- puma_2023[order(puma_2023$Region, puma_2023$Division, puma_2023$Pop_Tot), ]
+#' sys(puma_sorted, n = 50, outall = FALSE)
 #'
 #' # Return full dataset with selection indicators
-#' puma_2023 |>
-#'   tidytable::arrange(Region, Division, Pop_Tot) |>
-#'   sys(n = 50, outall = TRUE)
+#' sys(puma_sorted, n = 50, outall = TRUE)
 #'
 
 #'
@@ -55,29 +50,20 @@ sys <- function(frame, n, curstrat = NULL, outall = FALSE) {
   selectedVector <- selectedVector[selectedVector <= N]
 
   # Create variables
-  frame <- frame |>
-    tidytable::mutate(
-      numrow = tidytable::row_number(),
-      SelectionIndicator = .data$numrow %in% .env$selectedVector,
-      SelectionProbability = .env$n / .env$N,
-      SamplingWeight = tidytable::if_else(
-        .data$SelectionIndicator,
-        .env$N / .env$n,
-        NA_real_
-      )
-    ) |>
-    tidytable::select(-tidytable::all_of("numrow"))
+  selected <- seq_len(N) %in% selectedVector
+
+  out <- as_plain_df(frame)
+  out$SelectionIndicator <- selected
+  out$SelectionProbability <- n / N
+  out$SamplingWeight <- ifelse(selected, N / n, NA_real_)
 
   # Output to screen
   Sampling_Output(n, N, k = k, r = r, curstrat = curstrat)
-  # Return only the sample or the frame with selection indicator based on value of outall
-  if (outall) {
-    return(frame)
-  } else {
-    sample_output <- frame |>
-      tidytable::filter(.data$SelectionIndicator) |>
-      tidytable::select(-tidytable::all_of("SelectionIndicator"))
 
-    return(sample_output)
+  # Return only the sample or the frame with selection indicator based on value of outall
+  if (!outall) {
+    out <- out[selected, , drop = FALSE]
+    out$SelectionIndicator <- NULL
   }
+  restore_class(out, frame)
 }

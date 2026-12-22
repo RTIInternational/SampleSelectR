@@ -38,7 +38,8 @@
 #'
 #' @return A list with two elements:
 #' \describe{
-#'   \item{frame}{A `data.table` with the original columns plus three new
+#'   \item{frame}{The frame, in the same class as the input (`data.frame`,
+#'     `tibble`, or `data.table`), with the original columns plus three new
 #'     columns (names shown are the defaults):
 #'     \describe{
 #'       \item{Certainty}{TRUE if the unit is set aside as a certainty unit,
@@ -54,8 +55,8 @@
 #'         levels (one strata variable) or by the combinations of levels on
 #'         the frame in level order (several strata variables).}
 #'     }}
-#'   \item{n}{A sample size table with columns `strata_var` and
-#'     `sample_size`. Non-certainty strata have their sample size reduced by
+#'   \item{n}{A sample size table, in the same class as `frame`, with columns
+#'     `strata_var` and `sample_size`. Non-certainty strata have their sample size reduced by
 #'     the number of certainty units set aside from them, and the certainty
 #'     stratum's sample size is the number of certainty units. Strata with no
 #'     units left are dropped, and the certainty stratum is included only if
@@ -235,14 +236,13 @@ identify_setaside_certainty <- function(frame, n, mos, strata = NULL, threshold 
   }
   names(n_tab)[1] <- strata_var
 
-  frame_out <- frame |>
-    tidytable::mutate(
-      !!flag_var := .env$certainty,
-      !!mos_var := .env$mos_out,
-      !!strata_var := .env$stratum_out
-    )
+  frame_out <- as_plain_df(frame)
+  frame_out[[flag_var]] <- certainty
+  frame_out[[mos_var]] <- mos_out
+  frame_out[[strata_var]] <- stratum_out
 
-  list(frame = frame_out, n = tidytable::as_tidytable(n_tab))
+  # Both outputs have the class of the input frame
+  list(frame = restore_class(frame_out, frame), n = restore_class(n_tab, frame))
 }
 
 #' Iteratively identify certainty units in one stratum
