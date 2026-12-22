@@ -2,6 +2,11 @@
 #'
 #' Draws a systematic sample of size `n` from a data frame. Each unit has an equal probability of being selected.
 #'
+#' The selection is the same as [sys_pps()] with every unit given the same
+#' measure of size: the sampling interval is k = N / n, and the rows selected
+#' are floor(r), floor(r + k), ..., floor(r + (n - 1)k), where r is a random
+#' start in \[1, k + 1).
+#'
 #' @param frame a `data.frame`, `tibble`, or `data.table` containing the sampling frame. Must have at least one row.
 #' @param n Integer. The desired sample size. Must be less than or equal to the number of rows in `frame`.
 #' @param curstrat Character or NULL. Optional stratum name for printing messages.
@@ -37,29 +42,20 @@ sys <- function(frame, n, curstrat = NULL, outall = FALSE) {
 
   N <- nrow(frame)
 
-  # Sampling method
-  k <- N / n # Sampling interval
-
-  # Random start in [1, k + 1) so that floor() gives each of the first k
-  # rows an equal chance of being the starting row
-  r <- runif(1, 1, k + 1)
-
-  selectedVector <- floor(r + k * (0:(n - 1))) # Selected row indices
-
-  # Make sure selected indices are within frame range
-  selectedVector <- selectedVector[selectedVector <= N]
-
-  # Create variables
-  selected <- logical(N)
-  selected[selectedVector] <- TRUE
+  # Systematic PPS selection with every unit the same size is equal-probability
+  # systematic selection: interval k = N / n, and since n <= N, no unit is hit
+  # more than once
+  sel <- sys_pps_select(rep(1, N), n)
+  selected <- sel$hits > 0
 
   out <- as_plain_df(frame)
   out$SelectionIndicator <- selected
   out$SelectionProbability <- n / N
   out$SamplingWeight <- weight_if_selected(selected, N / n)
 
-  # Output to screen
-  Sampling_Output(n, N, k = k, r = r, curstrat = curstrat)
+  # Output to screen. The random start is printed in [1, k + 1) so that the
+  # first selected row is floor(r); sys_pps_select() draws it in [0, k).
+  Sampling_Output(n, N, k = sel$k, r = sel$r + 1, curstrat = curstrat)
 
   # Return only the sample or the frame with selection indicator based on value of outall
   if (!outall) {

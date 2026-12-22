@@ -26,6 +26,12 @@ An object of the same class as \code{frame} (\code{data.frame}, \code{tibble}, o
 \description{
 Draws a systematic sample of size \code{n} from a data frame. Each unit has an equal probability of being selected.
 }
+\details{
+The selection is the same as \code{\link[=sys_pps]{sys_pps()}} with every unit given the same
+measure of size: the sampling interval is k = N / n, and the rows selected
+are floor(r), floor(r + k), ..., floor(r + (n - 1)k), where r is a random
+start in [1, k + 1).
+}
 \examples{
 
 # Sort by Region, Division, and Pop_Tot, then take a sample

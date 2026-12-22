@@ -33,28 +33,15 @@ sys_pps <- function(frame, n, mos, outall = FALSE, curstrat = NULL) {
 
   N <- nrow(frame)
   out <- as_plain_df(frame)
+  sel <- sys_pps_select(out[[mos]], n)
 
-  cumulativeSize <- cumsum(out[[mos]])
-  totalSize <- cumulativeSize[N]
-
-  # Create the sampling intervals
-  k <- totalSize / n
-
-  # Draw a random number
-  r <- stats::runif(1, 0, k)
-
-  selectedSizePoints <- r + k * (0:(n - 1))
-  sizeIntervals <- c(0, cumulativeSize)
-  selectedVector <- findInterval(selectedSizePoints, sizeIntervals)
-
-  # Number of times each unit was hit, and the sampling-related columns
-  expectedHits <- n * (out[[mos]] / totalSize)
-  numberHits <- tabulate(selectedVector, nbins = N)
-  selected <- numberHits > 0
+  # Sampling-related columns
+  expectedHits <- n * (out[[mos]] / sel$total_size)
+  selected <- sel$hits > 0
 
   out$SelectionIndicator <- selected
   out$SamplingWeight <- weight_if_selected(selected, expectedHits^-1)
-  out$NumberHits <- numberHits
+  out$NumberHits <- sel$hits
   out$ExpectedHits <- expectedHits
 
   if (!outall) {
@@ -62,7 +49,40 @@ sys_pps <- function(frame, n, mos, outall = FALSE, curstrat = NULL) {
   }
 
   # Output to screen
-  Sampling_Output(n, N, k = k, r = r, curstrat = curstrat)
+  Sampling_Output(n, N, k = sel$k, r = sel$r, curstrat = curstrat)
 
   restore_class(out, frame)
+}
+
+#' Systematic PPS selection
+#'
+#' Lays the units end to end on a line, each taking a length equal to its
+#' size, and selects the units containing the points r, r + k, ...,
+#' r + (n - 1)k, where k is the total size divided by n and r is a random
+#' start in [0, k). Used by `sys_pps()`, and by `sys()` with every size equal
+#' to 1.
+#'
+#' @param size A numeric vector of sizes, all greater than 0.
+#' @param n The sample size.
+#' @return A list with `hits` (the number of times each unit is selected),
+#'   the sampling interval `k`, the random start `r`, and `total_size`.
+#' @noRd
+sys_pps_select <- function(size, n) {
+  cumulative_size <- cumsum(size)
+  total_size <- cumulative_size[length(size)]
+
+  # Sampling interval and random start
+  k <- total_size / n
+  r <- stats::runif(1, 0, k)
+
+  # The unit whose interval of the cumulative size contains each point
+  points <- r + k * (0:(n - 1))
+  selected <- findInterval(points, c(0, cumulative_size))
+
+  list(
+    hits = tabulate(selected, nbins = length(size)),
+    k = k,
+    r = r,
+    total_size = total_size
+  )
 }
