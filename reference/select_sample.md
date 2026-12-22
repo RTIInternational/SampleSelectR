@@ -29,7 +29,9 @@ select_sample(
 - method:
 
   The desired sampling method. Valid options are "srs", "sys_eq",
-  "sys_pps", and "chromy_pps". No default.
+  "sys_pps", and "chromy_pps". "sys" is also accepted as another name
+  for "sys_eq", and "seq_pps" (sequential PPS) for "chromy_pps". No
+  default.
 
 - n:
 
@@ -53,8 +55,8 @@ select_sample(
   A character string defining the variable name on the frame for the
   measure of size. If not NULL, must have method = c("sys_pps",
   "chromy_pps"), and the variable must be numeric, non-missing, and
-  greater than 0. If NULL, must have method=c("srs", "sys"). Default is
-  NULL.
+  greater than 0. If NULL, must have method = c("srs", "sys_eq").
+  Default is NULL.
 
 - sort_vars:
 
