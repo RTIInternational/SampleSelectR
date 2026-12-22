@@ -166,6 +166,14 @@ allocate <- function(
     problemsNew <- c(problems, problem)
     return(problemsNew)
   }
+  # Add a problem if a checkmate check_*() result is not TRUE, appending
+  # checkmate's description of what is wrong
+  .checkParam <- function(parameter, res, condition, problems = .problems) {
+    if (isTRUE(res)) {
+      return(problems)
+    }
+    .addProblem(parameter, paste0(condition, " (", res, ")"), problems = problems)
+  }
 
   .condition <- paste0('must be specified for allocation=="', allocation, '"')
   # n.samp parameter
@@ -229,98 +237,33 @@ allocate <- function(
   # n.samp
   .condition <- "must be a positive integer of length 1"
   if (!is.null(n.samp) & allocation %in% c("proportional", "power", "neyman")) {
-    if (
-      !all(
-        length(n.samp) == 1 &
-          (typeof(n.samp) %in%
-            c("integer") |
-            (typeof(n.samp) == "double" & round(n.samp) == n.samp)) &
-          n.samp > 0
-      )
-    ) {
-      .problems <- .addProblem(parameter = "n.samp", condition = .condition)
-    }
+    .problems <- .checkParam("n.samp", checkmate::check_int(n.samp, lower = 1), .condition)
   }
-  # lbound
-  if (
-    !(length(lbound) == 1 &
-      (typeof(lbound) %in%
-        c("integer") |
-        (typeof(lbound) == "double" & round(lbound) == lbound)) &
-      lbound > 0)
-  ) {
-    .problems <- .addProblem(parameter = "lbound", condition = .condition)
-  }
+  .problems <- .checkParam("lbound", checkmate::check_int(lbound, lower = 1), .condition)
 
   .condition <- "must be a vector of positive values (integers or non-integers)"
-  # N.h
   if (!is.null(N.h)) {
-    if (
-      !(length(N.h) >= 1 &
-        typeof(N.h) %in% c("integer", "double") &
-        all(N.h > 0))
-    ) {
-      .problems <- .addProblem(parameter = "N.h", condition = .condition)
-    }
+    .problems <- .checkParam("N.h", check_positive_numeric(N.h, min.len = 1), .condition)
   }
   .condition <- paste0(.condition, " that are the same length as N.h")
-  # S.h
   if (!is.null(S.h) & allocation %in% c("neyman", "optimal")) {
-    if (
-      !(length(S.h) >= 1 &
-        typeof(S.h) %in% c("integer", "double") &
-        all(S.h > 0) &
-        length(S.h) == length(N.h))
-    ) {
-      .problems <- .addProblem(parameter = "S.h", condition = .condition)
-    }
+    .problems <- .checkParam("S.h", check_positive_numeric(S.h, len = length(N.h)), .condition)
   }
-  # c.h
   if (!is.null(c.h) & allocation %in% c("optimal")) {
-    if (
-      !(length(c.h) >= 1 &
-        typeof(c.h) %in% c("integer", "double") &
-        all(c.h > 0) &
-        length(c.h) == length(N.h))
-    ) {
-      .problems <- .addProblem(parameter = "c.h", condition = .condition)
-    }
-  }
-  # cost
-  .condition <- "must be a positive value (integer or non-integer)"
-  if (!is.null(cost) & allocation %in% "optimal") {
-    if (
-      !all(
-        length(cost) == 1 & typeof(cost) %in% c("integer", "double") & cost > 0
-      )
-    ) {
-      .problems <- .addProblem(parameter = "cost", condition = .condition)
-    }
-  }
-  # variance
-  if (allocation == "optimal" & !is.null(variance)) {
-    if (
-      !all(
-        length(variance) == 1 &
-          typeof(variance) %in% c("integer", "double") &
-          variance > 0
-      )
-    ) {
-      .problems <- .addProblem(parameter = "variance", condition = .condition)
-    }
+    .problems <- .checkParam("c.h", check_positive_numeric(c.h, len = length(N.h)), .condition)
   }
 
-  # power parameter
+  .condition <- "must be a positive value (integer or non-integer)"
+  if (!is.null(cost) & allocation %in% "optimal") {
+    .problems <- .checkParam("cost", check_positive_numeric(cost, len = 1), .condition)
+  }
+  if (allocation == "optimal" & !is.null(variance)) {
+    .problems <- .checkParam("variance", check_positive_numeric(variance, len = 1), .condition)
+  }
+
   .condition <- "must be a positive value between 0 and 1, inclusive"
   if (allocation == "power" & !is.null(power)) {
-    if (
-      !(length(power) == 1 &
-        typeof(power) %in% c("integer", "double") &
-        0 <= power &
-        power <= 1)
-    ) {
-      .problems <- .addProblem(parameter = "power", condition = .condition)
-    }
+    .problems <- .checkParam("power", checkmate::check_number(power, lower = 0, upper = 1), .condition)
   }
 
   if (allocation %in% c("proportional", "power", "neyman")) {
@@ -353,17 +296,11 @@ allocate <- function(
   }
 
   if (allocation %in% c("proportional", "power", "neyman", "optimal")) {
-    if (!is.null(N.h)) {
+    if (!is.null(N.h) & length(.problems) == 0) {
       if (any(lbound > N.h)) {
         message("lbound > N.h for at least one stratum")
       }
     }
-  }
-
-  # outputs parameter
-  .condition <- 'must be one or more of: "raw", "adjusted", "rounded"'
-  if (!all(outputs %in% c("raw", "adjusted", "rounded"))) {
-    .problems <- .addProblem(parameter = "outputs", condition = .condition)
   }
 
   ###

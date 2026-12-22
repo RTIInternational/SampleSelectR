@@ -178,6 +178,54 @@ select_sample <- function(frame, method, n, outall = FALSE, strata = NULL, mos =
     }
   }
 
+  # Check that n is no larger than the number of units on the frame (overall
+  # or in each stratum), except for chromy_pps, which can select a unit more
+  # than once
+  if (!(method %in% c("chromy_pps", "seq_pps"))) {
+    if (is.null(strata)) {
+      if (n > nrow(frame)) {
+        rlang::abort(
+          sprintf(
+            "The sample size (n = %d) is larger than the number of units on the frame (%d). With method '%s', n cannot exceed the number of units.",
+            n, nrow(frame), method
+          ),
+          call = rlang::current_env()
+        )
+      }
+    } else {
+      frame_df <- as.data.frame(frame)
+      N_h <- stats::aggregate(
+        list(N_h = rep(1L, nrow(frame_df))),
+        frame_df[strata],
+        FUN = sum
+      )
+      n_vs_N <- merge(as.data.frame(n)[c(strata, "sample_size")], N_h, by = strata)
+      too_big <- n_vs_N[n_vs_N$sample_size > n_vs_N$N_h, , drop = FALSE]
+      if (nrow(too_big) > 0) {
+        stratum_txt <- do.call(
+          paste,
+          c(lapply(strata, function(v) paste0(v, "=", too_big[[v]])), sep = ", ")
+        )
+        rlang::abort(
+          c(
+            sprintf(
+              "The sample size is larger than the number of units on the frame in %d %s. With method '%s', n cannot exceed the number of units in a stratum.",
+              nrow(too_big), ifelse(nrow(too_big) == 1, "stratum", "strata"), method
+            ),
+            stats::setNames(
+              sprintf(
+                "%s: n = %d, but only %d %s",
+                stratum_txt, too_big$sample_size, too_big$N_h, ifelse(too_big$N_h == 1, "unit", "units")
+              ),
+              rep("x", nrow(too_big))
+            )
+          ),
+          call = rlang::current_env()
+        )
+      }
+    }
+  }
+
   stop_if_invalid(
     checkmate::check_flag(outall),
     "outall must be either TRUE or FALSE."

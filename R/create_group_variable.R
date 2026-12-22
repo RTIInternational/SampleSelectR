@@ -9,15 +9,22 @@
 #'
 #' @param groupid ID grouping variable name. No default.
 #'
+#' @param call The call to name in the error; defaults to the calling function
+#'   (e.g., `serp_sort()`), since this function is internal.
+#'
 #' @return A copy of the input data with the addition of the grouping ID variable
 #'
 #' @noRd
 
-create_group_variable <- function(.data, groupvars, groupid) {
-  # Check that groupid is not a column name in .data
-  if (groupid %in% colnames(.data)) {
-    stop(paste("The variable", groupid, "is already a column name in .data."))
-  }
+create_group_variable <- function(.data, groupvars, groupid, call = rlang::caller_env()) {
+  stop_if_invalid(
+    checkmate::check_names(colnames(.data), disjunct.from = groupid),
+    paste0(
+      "The data already has a column named '", groupid,
+      "', which is needed for sorting. Rename or remove that column first."
+    ),
+    call = call
+  )
 
   # Create grouping variable based on current group id from groupvars
   .data2 <- .data |>

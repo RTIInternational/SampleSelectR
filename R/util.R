@@ -5,10 +5,15 @@
 #' (data.tables and tibbles both inherit from data.frame).
 #'
 #' @param frame An object to be validated as a sampling frame.
+#' @param call The call to name in the error.
 #' @return Stops execution if validation fails. Invisibly returns TRUE.
 #' @noRd
-check_frame_type <- function(frame) {
-  checkmate::assert_data_frame(frame)
+check_frame_type <- function(frame, call = rlang::caller_env()) {
+  stop_if_invalid(
+    checkmate::check_data_frame(frame),
+    "The frame must be a data frame, data.table, or tibble.",
+    call = call
+  )
   invisible(TRUE)
 }
 
@@ -21,23 +26,42 @@ check_frame_type <- function(frame) {
 #' @param frame Data frame or data table of the sampling frame.
 #' @param curstrat Optional character vector indicating the stratum.
 #' @param n_le_N Logical. Should `n` be forced to be less than or equal to `N`?
+#' @param call The call to name in the error.
 #' @return Stops execution if validation fails or outputs a message if `n == N`. Invisibly returns TRUE.
 #' @noRd
-check_n <- function(n, frame, curstrat, n_le_N = FALSE) {
-  checkmate::assert_data_frame(frame, min.rows = 1)
+check_n <- function(n, frame, curstrat, n_le_N = FALSE, call = rlang::caller_env()) {
+  stop_if_invalid(
+    checkmate::check_character(curstrat, min.len = 1, null.ok = TRUE),
+    "`curstrat` must be NULL or a character string labeling the stratum.",
+    call = call
+  )
+  in_stratum <- if (is.null(curstrat)) "" else paste0(" in stratum ", paste(curstrat, collapse = ", "))
+
+  stop_if_invalid(
+    checkmate::check_data_frame(frame, min.rows = 1),
+    paste0("The sampling frame must have at least one row", in_stratum, "."),
+    call = call
+  )
   N <- nrow(frame)
 
-  checkmate::assert_int(n, upper = if (n_le_N) N else Inf)
-  checkmate::assert_character(curstrat, min.len = 1, null.ok = TRUE)
+  if (n_le_N) {
+    n_msg <- sprintf(
+      "`n` must be a single whole number, at least 1 and no larger than the number of units on the frame%s (%d).",
+      in_stratum, N
+    )
+  } else {
+    n_msg <- "`n` must be a single whole number, at least 1."
+  }
+  stop_if_invalid(
+    checkmate::check_int(n, lower = 1, upper = if (n_le_N) N else Inf),
+    n_msg,
+    call = call
+  )
 
   # Get a message if it is a  full sample
 
   if (n == N) {
-    msg <- sprintf("You are sampling %d observations from a frame with %d rows", n, N)
-    if (!is.null(curstrat)) {
-      msg <- paste0(msg, " in stratum ", curstrat)
-    }
-    message(msg)
+    message(sprintf("You are sampling %d observations from a frame with %d rows", n, N), in_stratum)
   }
 
   invisible(TRUE)
@@ -47,10 +71,15 @@ check_n <- function(n, frame, curstrat, n_le_N = FALSE) {
 #'
 #' Checks that the outall argument is a single, non-missing logical value.
 #' @param outall A logical value indicating whether to return the full frame or only selected rows.
+#' @param call The call to name in the error.
 #' @return Stops execution if validation fails. Invisibly returns TRUE.
 #' @noRd
-check_outall <- function(outall) {
-  checkmate::assert_flag(outall)
+check_outall <- function(outall, call = rlang::caller_env()) {
+  stop_if_invalid(
+    checkmate::check_flag(outall),
+    "`outall` must be either TRUE or FALSE.",
+    call = call
+  )
   invisible(TRUE)
 }
 
@@ -59,21 +88,45 @@ check_outall <- function(outall) {
 #' Ensures that the MOS variable exists in the frame, is numeric, and contains no missing or non-positive values.
 #' @param mos A string giving the column name of the measure of size.
 #' @param frame The sampling frame as a data.frame or similar object.
+#' @param call The call to name in the error.
 #' @return Stops execution if validation fails. Invisibly returns TRUE.
 #' @noRd
-check_string_mos <- function(mos, frame) {
-  checkmate::assert_string(mos, min.chars = 1)
-  checkmate::assert_names(colnames(frame), must.include = mos, .var.name = "colnames(frame)")
-
-  mos_vector <- frame[[mos]]
-  checkmate::assert_numeric(mos_vector, any.missing = FALSE, .var.name = paste0("frame$", mos))
-
-  # checkmate's `lower` bound is inclusive, so strict positivity is checked by hand.
-  if (any(mos_vector <= 0)) {
-    stop(paste0("The vector '", mos, "' must have all positive values (greater than 0)."))
-  }
-
+check_string_mos <- function(mos, frame, call = rlang::caller_env()) {
+  stop_if_invalid(
+    checkmate::check_string(mos, min.chars = 1),
+    "`mos` must be the name of one column on the frame, given as a character string.",
+    call = call
+  )
+  stop_if_invalid(
+    checkmate::check_names(colnames(frame), must.include = mos),
+    paste0("There is no column on the frame named '", mos, "' to use as the measure of size (`mos`)."),
+    call = call
+  )
+  stop_if_invalid(
+    check_positive_numeric(frame[[mos]]),
+    paste0("The measure of size column '", mos, "' must be numeric, with no missing values, and greater than 0 for every unit."),
+    call = call
+  )
   invisible(TRUE)
+}
+
+#' Check that a value is numeric and strictly positive
+#'
+#' Like `checkmate::check_numeric()`, which this calls with
+#' `any.missing = FALSE`, but also requires every value to be greater than 0.
+#' (checkmate's `lower` bound is inclusive, so it cannot express this.)
+#' If checkmate adds exclusive bounds (https://github.com/mllg/checkmate/issues/215),
+#' this can be replaced with that option.
+#' @param x The object to check.
+#' @param ... Further arguments to `checkmate::check_numeric()`, e.g. `len`.
+#' @return `TRUE` if valid, otherwise a string describing the problem.
+#' @noRd
+check_positive_numeric <- function(x, ...) {
+  res <- checkmate::check_numeric(x, any.missing = FALSE, ...)
+  if (isTRUE(res) && any(x <= 0)) {
+    res <- sprintf("Element %d is not > 0", which(x <= 0)[1])
+  }
+  res
 }
 
 

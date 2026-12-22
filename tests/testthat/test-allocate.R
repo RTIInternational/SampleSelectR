@@ -585,3 +585,50 @@ test_that("Irrelevant parameters trigger warnings", {
   )
 })
 
+
+#####
+# checkmate-based argument checks
+test_that("Invalid argument errors include what is wrong", {
+  expect_error(
+    allocate("proportional", N.h = c(10, 20, 30), n.samp = 2.5),
+    "The n\\.samp parameter must be a positive integer of length 1 \\(Must be of type 'single integerish value'"
+  )
+  expect_error(
+    allocate("proportional", N.h = c(10, 0, 30), n.samp = 6),
+    "The N\\.h parameter must be a vector of positive values.*\\(Element 2 is not > 0\\)"
+  )
+  expect_error(
+    allocate("neyman", N.h = c(10, 20, 30), n.samp = 9, S.h = c(1, 2)),
+    "The S\\.h parameter .*same length as N\\.h \\(Must have length 3, but has length 2\\)"
+  )
+  expect_error(
+    allocate("power", N.h = c(10, 20, 30), n.samp = 9, power = 2),
+    "between 0 and 1, inclusive \\(Element 1 is not <= 1\\)"
+  )
+})
+
+test_that("Missing values in inputs give a clear error", {
+  expect_error(
+    allocate("proportional", N.h = c(10, NA, 30), n.samp = 6),
+    "The N\\.h parameter must be a vector of positive values.*missing values"
+  )
+  expect_error(
+    allocate("proportional", N.h = c(10, 20, 30), n.samp = NA),
+    "The n\\.samp parameter must be a positive integer of length 1"
+  )
+  expect_error(
+    allocate("proportional", N.h = c(10, 20, 30), n.samp = 9, lbound = NA),
+    "The lbound parameter must be a positive integer of length 1"
+  )
+  expect_error(
+    allocate("optimal", N.h = c(10, 20, 30), S.h = c(1, 1, 1), c.h = c(1, 1, 1), cost = NA_real_),
+    "The cost parameter must be a positive value"
+  )
+})
+
+test_that("Several invalid arguments are all reported", {
+  expect_error(
+    allocate("neyman", N.h = c(10, 20, 30), n.samp = 0, S.h = c(1, -1, 1)),
+    "1: The n\\.samp parameter.*\n2: The S\\.h parameter"
+  )
+})

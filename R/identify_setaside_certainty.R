@@ -97,12 +97,10 @@ identify_setaside_certainty <- function(frame, n, mos, strata = NULL, threshold 
   checkmate::assert_data_frame(frame, min.rows = 1)
   check_string_mos(mos, frame)
 
-  # checkmate's `lower` bound is inclusive, so strict positivity is checked by hand
-  threshold_ok <- checkmate::check_number(threshold, finite = TRUE)
-  if (isTRUE(threshold_ok) && threshold <= 0) {
-    threshold_ok <- paste0("Must be greater than 0, but is ", threshold)
-  }
-  stop_if_invalid(threshold_ok, "`threshold` must be a single positive number.")
+  stop_if_invalid(
+    check_positive_numeric(threshold, len = 1, finite = TRUE),
+    "`threshold` must be a single positive number."
+  )
 
   for (arg in c("certainty_label", "flag_var", "mos_var", "strata_var")) {
     stop_if_invalid(
