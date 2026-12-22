@@ -4,6 +4,8 @@
 * The measure of size (`mos`) for `sys_pps()`, `chromy_pps()`, and `select_sample()` must now be greater than 0 for every unit. Previously a value of 0 was allowed, and `chromy_pps()` could select units with a measure of size of 0 when all expected hits were below 1.
 * Added stochastic tests checking that `srs()`, `sys()`, `sys_pps()`, and `chromy_pps()` select units at their expected rates.
 * New function `identify_setaside_certainty()` iteratively identifies units with expected hits at or above a threshold (default 1) to set aside as certainty units before PPS sampling. It returns the frame with a certainty flag, a measure of size to use for sampling, and a new strata variable that puts all certainty units in one stratum, along with an updated sample size table for `select_sample()`.
+* The `method` and `sort_method` arguments of `select_sample()` are now case-sensitive and must be given in lower case as documented (e.g., `"srs"`, `"serpentine"`). Previously they were converted to lower case, so values such as `"SRS"` or `"Serpentine"` were accepted. The alternative names `"sys"` (for `"sys_eq"`) and `"seq_pps"` (for `"chromy_pps"`) are still accepted for `method` and are now documented.
+* Argument checks now use the checkmate package, giving clearer error messages. Some previously accepted invalid inputs are now errors, such as `NA` for `n`, `outall`, or `naorder` in `serp_sort()` (which previously dropped rows with missing sort values). `n` must now be at least 1 in `srs()`, `sys()`, `sys_pps()`, and `chromy_pps()`, and `select_sample()` checks that `n` does not exceed the number of units in each stratum before sampling (except for `"chromy_pps"`).
 
 # SampleSelectR 1.0.0
 

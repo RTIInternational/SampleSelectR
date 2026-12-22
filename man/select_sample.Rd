@@ -18,7 +18,8 @@ select_sample(
 \arguments{
 \item{frame}{A data frame, data.table, or tibble from which to draw the sample. No default.}
 
-\item{method}{The desired sampling method. Valid options are "srs", "sys_eq", "sys_pps", and "chromy_pps". No default.}
+\item{method}{The desired sampling method. Valid options are "srs", "sys_eq", "sys_pps", and "chromy_pps". "sys" is also
+accepted as another name for "sys_eq", and "seq_pps" (sequential PPS) for "chromy_pps". No default.}
 
 \item{n}{The sample size to draw from the frame. If strata is NULL, must be a positive integer. If strata is not NULL, must be a
 data.frame, tibble, or data.table with columns for each stratification variable as the same type and variable names as the frame
@@ -29,7 +30,7 @@ plus a column with the sample size (\code{sample_size}) which is a positive inte
 \item{strata}{A vector of characters with variable names of strata. Default is NULL.}
 
 \item{mos}{A character string defining the variable name on the frame for the measure of size. If not NULL, must have method = c("sys_pps", "chromy_pps"), and the variable must be numeric, non-missing, and greater than 0.
-If NULL, must have method=c("srs", "sys"). Default is NULL.}
+If NULL, must have method = c("srs", "sys_eq"). Default is NULL.}
 
 \item{sort_vars}{A vector of characters indicating the variables that should be used to sort the frame. If not NULL, cannot have method = "srs".
 Default is NULL.}

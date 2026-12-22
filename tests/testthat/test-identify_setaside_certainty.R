@@ -140,8 +140,8 @@ test_that("invalid inputs give errors", {
   sizes <- data.frame(region = c("A", "B"), sample_size = c(1, 1))
   quiet <- function(...) suppressMessages(identify_setaside_certainty(...))
 
-  expect_error(quiet(as.list(frame), n = 1, mos = "mos"), "data frame")
-  expect_error(quiet(frame, n = 1, mos = "nope"), "no column")
+  expect_error(quiet(as.list(frame), n = 1, mos = "mos"), "type 'data.frame'")
+  expect_error(quiet(frame, n = 1, mos = "nope"), "must include")
   expect_error(
     quiet(transform(frame, mos = c(0, 1, 2, 3)), n = 1, mos = "mos"),
     "greater than 0"
@@ -367,4 +367,22 @@ test_that("numeric strata give a character variable", {
   expect_equal(res$n$sample_size, c(1, 1, 3))
   # the original numeric strata variable is unchanged
   expect_equal(res$frame$region, frame$region)
+})
+
+test_that("identify_setaside_certainty errors name the function and list mismatched strata", {
+  frame <- data.frame(id = 1:4, region = c("A", "A", "B", "B"), mos = c(1, 2, 3, 4))
+  err <- expect_error(
+    suppressMessages(identify_setaside_certainty(
+      frame, n = data.frame(region = c("A", "C"), sample_size = 1), mos = "mos", strata = "region"
+    )),
+    "must match exactly.*On the frame but not in n: B.*In n but not on the frame: C"
+  )
+  expect_equal(rlang::call_name(conditionCall(err)), "identify_setaside_certainty")
+
+  # Raised in the internal find_certainty(), but names the function the user called
+  err <- expect_error(
+    suppressMessages(identify_setaside_certainty(data.frame(mos = c(1, 1)), n = 1, mos = "mos", threshold = 0.5)),
+    "Use a larger `threshold`"
+  )
+  expect_equal(rlang::call_name(conditionCall(err)), "identify_setaside_certainty")
 })

@@ -1,17 +1,19 @@
 
 #' Check if the frame is a valid data structure
 #'
-#' Ensures that the input frame is a data.frame, data.table, or tibble.
+#' Ensures that the input frame is a data.frame, data.table, or tibble
+#' (data.tables and tibbles both inherit from data.frame).
 #'
 #' @param frame An object to be validated as a sampling frame.
+#' @param call The call to name in the error.
 #' @return Stops execution if validation fails. Invisibly returns TRUE.
 #' @noRd
-check_frame_type <- function(frame) {
-  if (!(inherits(frame, "data.frame")) &&
-    !(inherits(frame, "data.table")) &&
-    !(inherits(frame, "tibble"))) {
-    stop("The frame must be a data frame, data.table, or tibble.")
-  }
+check_frame_type <- function(frame, call = rlang::caller_env()) {
+  stop_if_invalid(
+    checkmate::check_data_frame(frame),
+    "The frame must be a data frame, data.table, or tibble.",
+    call = call
+  )
   invisible(TRUE)
 }
 
@@ -24,37 +26,42 @@ check_frame_type <- function(frame) {
 #' @param frame Data frame or data table of the sampling frame.
 #' @param curstrat Optional character vector indicating the stratum.
 #' @param n_le_N Logical. Should `n` be forced to be less than or equal to `N`?
+#' @param call The call to name in the error.
 #' @return Stops execution if validation fails or outputs a message if `n == N`. Invisibly returns TRUE.
 #' @noRd
-check_n <- function(n, frame, curstrat, n_le_N = FALSE) {
+check_n <- function(n, frame, curstrat, n_le_N = FALSE, call = rlang::caller_env()) {
+  stop_if_invalid(
+    checkmate::check_character(curstrat, min.len = 1, null.ok = TRUE),
+    "`curstrat` must be NULL or a character string labeling the stratum.",
+    call = call
+  )
+  in_stratum <- if (is.null(curstrat)) "" else paste0(" in stratum ", paste(curstrat, collapse = ", "))
+
+  stop_if_invalid(
+    checkmate::check_data_frame(frame, min.rows = 1),
+    paste0("The sampling frame must have at least one row", in_stratum, "."),
+    call = call
+  )
   N <- nrow(frame)
 
-  if (N < 1) {
-    stop("Sampling frame must have at least one row.")
+  if (n_le_N) {
+    n_msg <- sprintf(
+      "`n` must be a single whole number, at least 1 and no larger than the number of units on the frame%s (%d).",
+      in_stratum, N
+    )
+  } else {
+    n_msg <- "`n` must be a single whole number, at least 1."
   }
-
-  if (!is.numeric(n) || length(n) != 1 || n != as.integer(n)) {
-    stop("`n` must be a single integer.")
-  }
-
-  if (!is.null(curstrat) && (!is.character(curstrat) || length(curstrat) < 1)) {
-    stop("`curstrat` must be NULL or a character vector of length >= 1.")
-  }
+  stop_if_invalid(
+    checkmate::check_int(n, lower = 1, upper = if (n_le_N) N else Inf),
+    n_msg,
+    call = call
+  )
 
   # Get a message if it is a  full sample
 
   if (n == N) {
-    msg <- sprintf("You are sampling %d observations from a frame with %d rows", n, N)
-    if (!is.null(curstrat)) {
-      msg <- paste0(msg, " in stratum ", curstrat)
-    }
-    message(msg)
-  }
-
-  if (n_le_N) {
-    if (n > N) {
-      stop("Sample size `n` cannot be greater than number of units in frame (`N`).")
-    }
+    message(sprintf("You are sampling %d observations from a frame with %d rows", n, N), in_stratum)
   }
 
   invisible(TRUE)
@@ -62,48 +69,149 @@ check_n <- function(n, frame, curstrat, n_le_N = FALSE) {
 
 #' Validate the 'outall' argument
 #'
-#' Checks that the outall argument is a single logical value.
+#' Checks that the outall argument is a single, non-missing logical value.
 #' @param outall A logical value indicating whether to return the full frame or only selected rows.
+#' @param call The call to name in the error.
 #' @return Stops execution if validation fails. Invisibly returns TRUE.
 #' @noRd
-check_outall <- function(outall) {
-  if (length(outall) != 1 || !is.logical(outall)) {
-    stop("Argument 'outall' must be a single logical value (TRUE or FALSE).")
-  }
+check_outall <- function(outall, call = rlang::caller_env()) {
+  stop_if_invalid(
+    checkmate::check_flag(outall),
+    "`outall` must be either TRUE or FALSE.",
+    call = call
+  )
   invisible(TRUE)
 }
 
 #' Validate the measure of size (MOS) variable
 #'
-#' Ensures that the MOS variable exists in the frame, is numeric, and contains no missing or negative values.
-#' @param mos A string or symbol representing the column name of the measure of size.
+#' Ensures that the MOS variable exists in the frame, is numeric, and contains no missing or non-positive values.
+#' @param mos A string giving the column name of the measure of size.
 #' @param frame The sampling frame as a data.frame or similar object.
+#' @param call The call to name in the error.
 #' @return Stops execution if validation fails. Invisibly returns TRUE.
 #' @noRd
-check_string_mos <- function(mos, frame) {
-  if (!is.character(mos)) {
-    stop("The `mos` parameter must be a character string.")
+check_string_mos <- function(mos, frame, call = rlang::caller_env()) {
+  stop_if_invalid(
+    checkmate::check_string(mos, min.chars = 1),
+    "`mos` must be the name of one column on the frame, given as a character string.",
+    call = call
+  )
+  stop_if_invalid(
+    checkmate::check_names(colnames(frame), must.include = mos),
+    paste0("There is no column on the frame named '", mos, "' to use as the measure of size (`mos`)."),
+    call = call
+  )
+  stop_if_invalid(
+    check_positive_numeric(frame[[mos]]),
+    paste0("The measure of size column '", mos, "' must be numeric, with no missing values, and greater than 0 for every unit."),
+    call = call
+  )
+  invisible(TRUE)
+}
+
+#' Check that a value is numeric and strictly positive
+#'
+#' Like `checkmate::check_numeric()`, which this calls with
+#' `any.missing = FALSE`, but also requires every value to be greater than 0.
+#' (checkmate's `lower` bound is inclusive, so it cannot express this.)
+#' If checkmate adds exclusive bounds (https://github.com/mllg/checkmate/issues/215),
+#' this can be replaced with that option.
+#' @param x The object to check.
+#' @param ... Further arguments to `checkmate::check_numeric()`, e.g. `len`.
+#' @return `TRUE` if valid, otherwise a string describing the problem.
+#' @noRd
+check_positive_numeric <- function(x, ...) {
+  res <- checkmate::check_numeric(x, any.missing = FALSE, ...)
+  if (isTRUE(res) && any(x <= 0)) {
+    res <- sprintf("Element %d is not > 0", which(x <= 0)[1])
   }
-  assert_frame <- as.data.frame(frame)
+  res
+}
 
-  if (!(mos %in% colnames(assert_frame))) {
-    stop(paste0("There is no column on the frame with the name '", mos, "'."))
+
+
+
+#' Stop with a plain-language message if a checkmate check failed
+#'
+#' Pairs a checkmate `check_*()` result with a message written for users.
+#' The error leads with `msg` and lists checkmate's description of the
+#' problem underneath, e.g.
+#'
+#' ```
+#' Error in `select_sample()`:
+#' ! Since strata is NULL, n must be a positive integer of length 1.
+#' x Must be of type 'single integerish value', not 'double'.
+#' ```
+#'
+#' @param res Result of a checkmate `check_*()` function: `TRUE`, or a string
+#'   describing the problem.
+#' @param msg Plain-language statement of what the argument must be.
+#' @param call The call to name in the error; defaults to the function that
+#'   called `stop_if_invalid()`.
+#' @return Stops execution if `res` is not `TRUE`. Invisibly returns TRUE.
+#' @noRd
+stop_if_invalid <- function(res, msg, call = rlang::caller_env()) {
+  if (!isTRUE(res)) {
+    rlang::abort(c(msg, x = res), call = call)
   }
+  invisible(TRUE)
+}
 
-  mos_vector <- assert_frame[[mos]]
+#' Validate the strata variable names
+#'
+#' Checks that `strata` is a non-empty character vector of columns on the frame.
+#' @param strata Character vector of strata variable names.
+#' @param frame The sampling frame.
+#' @param call The call to name in the error.
+#' @return Stops execution if validation fails. Invisibly returns TRUE.
+#' @noRd
+check_strata_vars <- function(strata, frame, call = rlang::caller_env()) {
+  stop_if_invalid(
+    checkmate::check_character(strata, min.len = 1, any.missing = FALSE),
+    "If strata is not NULL, it must be a vector of character strings of variable names.",
+    call = call
+  )
+  stop_if_invalid(
+    checkmate::check_names(names(frame), must.include = strata),
+    "If strata is not NULL, all strata variables must be present on the frame.",
+    call = call
+  )
+  invisible(TRUE)
+}
 
-  if (!is.numeric(mos_vector)) {
-    stop(paste0("The vector '", mos, "' must be numeric."))
+#' Validate the stratified sample size table
+#'
+#' Checks that `n` is a data frame with every strata variable and a
+#' `sample_size` column of positive whole numbers, with one row per stratum.
+#' Whether its strata match the frame's is left to the caller.
+#' @param n The sample size table.
+#' @param strata Character vector of strata variable names.
+#' @param call The call to name in the error.
+#' @return Stops execution if validation fails. Invisibly returns TRUE.
+#' @noRd
+check_n_table <- function(n, strata, call = rlang::caller_env()) {
+  stop_if_invalid(
+    checkmate::check_data_frame(n),
+    "Since strata is not NULL, n must be a data frame, data.table, or tibble.",
+    call = call
+  )
+  stop_if_invalid(
+    checkmate::check_names(names(n), must.include = c(strata, "sample_size")),
+    "Since strata is not NULL, the sample size table, n, must have all strata variables and a column named 'sample_size'.",
+    call = call
+  )
+  stop_if_invalid(
+    checkmate::check_integerish(n[["sample_size"]], lower = 1, any.missing = FALSE),
+    "Since strata is not NULL, each value of sample_size must be a positive, non-missing integer.",
+    call = call
+  )
+  if (anyDuplicated(as.data.frame(n)[strata])) {
+    rlang::abort(
+      "There are repeated strata values on the sample size table. Must be unique and no repeats.",
+      call = call
+    )
   }
-
-  if (any(is.na(mos_vector))) {
-    stop(paste0("The vector '", mos, "' must have no missing values."))
-  }
-
-  if (any(mos_vector <= 0)) {
-    stop(paste0("The vector '", mos, "' must have all positive values (greater than 0)."))
-  }
-
   invisible(TRUE)
 }
 

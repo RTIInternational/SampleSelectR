@@ -84,16 +84,24 @@ chromy_pps <- function(frame, n, mos, outall = FALSE, curstrat = NULL) {
 #' Washington, DC: American Statistical Association.
 #' \url{http://www.asasrms.org/Proceedings/papers/1979_081.pdf}
 chromy_inner <- function(exphits) {
-  if (!is.numeric(exphits)) {
-    stop("exphits must be numeric")
+  # exphits is computed by chromy_pps() from validated inputs, so these checks
+  # failing means a bug, not a user error
+  exphits_ok <- checkmate::check_numeric(exphits, lower = 0, any.missing = FALSE)
+  if (!isTRUE(exphits_ok)) {
+    rlang::abort(
+      c("The expected hits (exphits) must be non-negative numbers.", x = exphits_ok),
+      .internal = TRUE
+    )
   }
-
-  if (abs(sum(exphits) - round(sum(exphits))) > .Machine$double.eps^0.5) {
-    stop("sum of exphits, the sample size, must be an integer")
-  }
-
-  if (any(exphits < 0)) {
-    stop("Each value of exphits must be non-negative")
+  # The sum of exphits is the sample size, so it must be a whole number
+  if (!checkmate::test_int(sum(exphits))) {
+    rlang::abort(
+      paste0(
+        "The expected hits (exphits) must add up to a whole number, the sample size, ",
+        "but they add up to ", format(sum(exphits), digits = 10), "."
+      ),
+      .internal = TRUE
+    )
   }
 
   # Randomly move starting point
@@ -136,7 +144,7 @@ chromy_inner <- function(exphits) {
         nrow = 3, byrow = TRUE
       )
     }
-    calc_hits <- function(Iidx, ridx, condprob) {
+    calc_hits <- function(Iidx, ridx, condprob, PriorSum) {
       # Calculates the hits in Table 1
       NewSum <- ifelse(ridx < condprob, Iidx + 1, Iidx)
 
@@ -157,7 +165,7 @@ chromy_inner <- function(exphits) {
         nrow = 3, byrow = TRUE
       )
     }
-    calc_hits <- function(Iidx, ridx, condprob) {
+    calc_hits <- function(Iidx, ridx, condprob, PriorSum) {
       # Calculates the hits in Table 2
       ifelse(ridx < condprob, 1, 0)
     }
@@ -183,7 +191,7 @@ chromy_inner <- function(exphits) {
     } else if (PriorSum == (Iprev + 1)) {
       colsel <- 2
     } else {
-      stop("Condition doesn't make sense (col)")
+      rlang::abort("Chromy selection reached an impossible column state (running total of hits does not match the expected bounds).", .internal = TRUE)
     }
 
     if (Fcur > Fprev & Fcur > 0) { # F(i)>F(i-1)>0
@@ -193,10 +201,10 @@ chromy_inner <- function(exphits) {
     } else if (Fcur == 0) { # F(i) = 0
       rowsel <- 1
     } else {
-      stop("Condition doesn't make sense (row)")
+      rlang::abort("Chromy selection reached an impossible row state (fractional parts of cumulative expected hits are inconsistent).", .internal = TRUE)
     }
 
-    hits[idx] <- calc_hits(I[idx], r[idx], compvars[rowsel, colsel])
+    hits[idx] <- calc_hits(I[idx], r[idx], compvars[rowsel, colsel], PriorSum)
     PriorSum <- PriorSum + hits[idx]
 
     if (PriorSum == I[N]) {
