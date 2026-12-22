@@ -20,6 +20,17 @@ snap_frame <- data.frame(
           13, 6, 25, 3, 18, 5, 60, 8, 2, 14, 30, 4)
 )
 
+# Round the random start and sampling interval in the printed messages to 10
+# significant digits. R prints them to 15, where the last digit can differ
+# across platforms (e.g., Apple silicon) from floating-point rounding.
+snap_round <- function(lines) {
+  pattern <- "^(.*(Random start \\(r\\)|Sampling interval \\(k\\)): )(.*)$"
+  hit <- grepl(pattern, lines)
+  value <- as.numeric(sub(pattern, "\\3", lines[hit]))
+  lines[hit] <- paste0(sub(pattern, "\\1", lines[hit]), signif(value, 10))
+  lines
+}
+
 # Columns to show: the identifiers and the sampling columns that exist
 snap_show <- function(x) {
   x <- as.data.frame(x)
@@ -31,7 +42,7 @@ snap_show <- function(x) {
 }
 
 test_that("srs() selects the same units for a fixed seed", {
-  expect_snapshot({
+  expect_snapshot(transform = snap_round, {
     set.seed(20261222)
     snap_show(srs(snap_frame, n = 5))
     snap_show(srs(snap_frame, n = 5, outall = TRUE))
@@ -39,7 +50,7 @@ test_that("srs() selects the same units for a fixed seed", {
 })
 
 test_that("sys() selects the same units for a fixed seed", {
-  expect_snapshot({
+  expect_snapshot(transform = snap_round, {
     set.seed(20261222)
     snap_show(sys(snap_frame, n = 6))
     snap_show(sys(snap_frame, n = 7, outall = TRUE))
@@ -47,7 +58,7 @@ test_that("sys() selects the same units for a fixed seed", {
 })
 
 test_that("sys_pps() selects the same units for a fixed seed", {
-  expect_snapshot({
+  expect_snapshot(transform = snap_round, {
     set.seed(20261222)
     # Unit 16 has expected hits above 1, so it can be hit more than once
     snap_show(sys_pps(snap_frame, n = 6, mos = "mos"))
@@ -56,7 +67,7 @@ test_that("sys_pps() selects the same units for a fixed seed", {
 })
 
 test_that("chromy_pps() selects the same units for a fixed seed", {
-  expect_snapshot({
+  expect_snapshot(transform = snap_round, {
     set.seed(20261222)
     # Some expected hits above 1 (minimum replacement, Table 1)
     snap_show(chromy_pps(snap_frame, n = 6, mos = "mos"))
@@ -70,7 +81,7 @@ test_that("select_sample() selects the same units for a fixed seed", {
     region = factor(c("East", "North", "West")),
     sample_size = c(4L, 3L, 2L)
   )
-  expect_snapshot({
+  expect_snapshot(transform = snap_round, {
     set.seed(20261222)
     snap_show(select_sample(snap_frame, "srs", n = n_region, strata = "region"))
     snap_show(select_sample(snap_frame, "sys_eq", n = n_region, strata = "region",
@@ -85,7 +96,7 @@ test_that("select_sample() selects the same units for a fixed seed", {
 })
 
 test_that("serp_sort() gives the same order", {
-  expect_snapshot({
+  expect_snapshot(transform = snap_round, {
     print(serp_sort(snap_frame, "region", "type", "size")[c("id", "region", "type", "size")],
           row.names = FALSE)
     print(serp_sort(snap_frame, "type", "size", naorder = FALSE, sortID = TRUE),
@@ -98,7 +109,7 @@ test_that("identify_setaside_certainty() sets aside the same units", {
     region = factor(c("East", "North", "West")),
     sample_size = c(4L, 3L, 2L)
   )
-  expect_snapshot({
+  expect_snapshot(transform = snap_round, {
     setaside <- identify_setaside_certainty(snap_frame, n = n_region, mos = "mos",
                                             strata = "region")
     print(setaside$frame[c("id", "region", "mos", "Certainty", "CertaintyMOS",

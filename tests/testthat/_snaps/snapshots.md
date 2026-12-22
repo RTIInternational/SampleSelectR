@@ -60,7 +60,7 @@
       Frame size: 30
       Sample size: 6
       Sampling interval (k): 5
-      Random start (r): 1.68703455966897
+      Random start (r): 1.68703456
     Output
        region id SelectionProbability SamplingWeight
          East  1                  0.2              5
@@ -74,8 +74,8 @@
     Message
       Frame size: 30
       Sample size: 7
-      Sampling interval (k): 4.28571428571429
-      Random start (r): 5.03149314723643
+      Sampling interval (k): 4.285714286
+      Random start (r): 5.031493147
     Output
        region id SelectionIndicator SelectionProbability SamplingWeight
          East  1              FALSE            0.2333333             NA
@@ -118,7 +118,7 @@
       Frame size: 30
       Sample size: 6
       Sampling interval (k): 137
-      Random start (r): 18.8247469349299
+      Random start (r): 18.82474693
     Output
        region id SamplingWeight NumberHits ExpectedHits
          East  1      1.1416667          1   0.87591241
@@ -132,7 +132,7 @@
       Frame size: 30
       Sample size: 4
       Sampling interval (k): 205.5
-      Random start (r): 193.310096409987
+      Random start (r): 193.3100964
     Output
        region id SelectionIndicator SamplingWeight NumberHits ExpectedHits
          East  1              FALSE             NA          0   0.58394161
@@ -250,17 +250,17 @@
       --Frame size: 12
       --Sample size: 4
       --Sampling interval (k): 3
-      --Random start (r): 1.49686128203757
+      --Random start (r): 1.496861282
       Stratum: region = North
       --Frame size: 10
       --Sample size: 3
-      --Sampling interval (k): 3.33333333333333
-      --Random start (r): 3.33616020375242
+      --Sampling interval (k): 3.333333333
+      --Random start (r): 3.336160204
       Stratum: region = West
       --Frame size: 8
       --Sample size: 2
       --Sampling interval (k): 4
-      --Random start (r): 4.22807359322906
+      --Random start (r): 4.228073593
     Output
        region id SelectionProbability SamplingWeight
          East  9            0.3333333       3.000000
@@ -280,17 +280,17 @@
       --Frame size: 12
       --Sample size: 4
       --Sampling interval (k): 75.25
-      --Random start (r): 29.6226848901715
+      --Random start (r): 29.62268489
       Stratum: region = North
       --Frame size: 10
       --Sample size: 3
-      --Sampling interval (k): 126.666666666667
-      --Random start (r): 10.5595348852997
+      --Sampling interval (k): 126.6666667
+      --Random start (r): 10.55953489
       Stratum: region = West
       --Frame size: 8
       --Sample size: 2
       --Sampling interval (k): 70.5
-      --Random start (r): 40.9995175909717
+      --Random start (r): 40.99951759
     Output
        region id SamplingWeight NumberHits ExpectedHits
          East  6      1.8812500          1   0.53156146
@@ -329,7 +329,7 @@
       Frame size: 30
       Sample size: 8
       Sampling interval (k): 3.75
-      Random start (r): 1.01918333611684
+      Random start (r): 1.019183336
     Output
        region id SelectionIndicator SelectionProbability SamplingWeight
          East  1               TRUE            0.2666667           3.75
@@ -502,22 +502,22 @@
       --Frame size: 3
       --Sample size: 3
       --Sampling interval (k): 1
-      --Random start (r): 0.137406911933795
+      --Random start (r): 0.1374069119
       Stratum: CertaintyStratum = East
       --Frame size: 10
       --Sample size: 2
       --Sampling interval (k): 55.5
-      --Random start (r): 52.2078362567117
+      --Random start (r): 52.20783626
       Stratum: CertaintyStratum = North
       --Frame size: 9
       --Sample size: 2
       --Sampling interval (k): 40
-      --Random start (r): 16.6219627950341
+      --Random start (r): 16.6219628
       Stratum: CertaintyStratum = West
       --Frame size: 8
       --Sample size: 2
       --Sampling interval (k): 70.5
-      --Random start (r): 3.13980493170675
+      --Random start (r): 3.139804932
     Output
        region id SamplingWeight NumberHits ExpectedHits
          East  1       1.000000          1   1.00000000
