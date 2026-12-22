@@ -27,41 +27,17 @@
 #' @export
 
 serp_sort <- function(.data, ..., naorder = TRUE, sortID = FALSE) {
-  # Check that naorder is a logical value of length = 1
-  if (!(inherits(naorder, "logical")) || length(naorder) != 1) {
-    stop("naorder must be a logical value of length 1.")
-  }
+  checkmate::assert_flag(naorder)
+  checkmate::assert_flag(sortID)
+  checkmate::assert_data_frame(.data, min.rows = 1, min.cols = 1)
 
-  # Check that sortorder is a logical value of length = 1
-  if (!(inherits(sortID, "logical")) || length(sortID) != 1) {
-    stop("sortID must be a logical value of length 1.")
-  }
-
-  # Check that frame is a valid data frame
-  if (!(inherits(.data, "data.frame"))) {
-    stop(".data must be a data frame.")
-  }
-
-  # Check that frame has at least one column and at least one row
-  if (ncol(.data) < 1) {
-    stop(".data must have at least one column.")
-  }
-  if (nrow(.data) < 1) {
-    stop(".data must have at least one row.")
-  }
-
-  # Pull variables to sort by from ... and check for validity
+  # Pull variables to sort by from ... and check that each is a column of .data
   vars <- unlist(list(...))
-  if (is.null(vars) || length(vars) < 1 || !is.character(vars)) {
-    stop("At least one variable name must be specified to sort by, as a character.")
-  }
-
-  for (var in vars) {
-    # Check that each variable in vars is a valid column name in .data
-    if (!(var %in% colnames(.data))) {
-      stop(paste("The variable", var, "is not a valid column name in the data frame."))
-    }
-  }
+  stop_if_invalid(
+    checkmate::check_character(vars, min.len = 1, any.missing = FALSE),
+    "Specify at least one variable to sort by, as a character string (e.g., serp_sort(df, \"Region\", \"Division\"))."
+  )
+  checkmate::assert_names(colnames(.data), must.include = vars, .var.name = "colnames(.data)")
 
   j <- length(vars)
   sort_vars <- vector("list", length = j)

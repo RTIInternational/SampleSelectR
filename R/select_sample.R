@@ -103,60 +103,24 @@
 select_sample <- function(frame, method, n, outall = FALSE, strata = NULL, mos = NULL, sort_vars = NULL, sort_method = NULL) {
   #### Begin Assertion Checks ####
 
-  check_frame_type(frame)
-  # Check that frame has at least one column
-  if (ncol(frame) < 1) {
-    stop("The frame must have at least one column.")
-  }
-  # Check that frame has at least on row
-  if (nrow(frame) < 1) {
-    stop("The frame must have at least one row.")
-  }
+  checkmate::assert_data_frame(frame, min.rows = 1, min.cols = 1)
 
+  # Check that method is a valid sampling option
+  stop_if_invalid(
+    checkmate::check_choice(method, c("srs", "sys_eq", "sys_pps", "chromy_pps", "seq_pps", "sys")),
+    "The sampling method must be one of 'srs', 'sys_eq', 'sys_pps', or 'chromy_pps'."
+  )
 
-  # Check that method is a character string of length 1
-  if (!is.character(method) || length(method) != 1) {
-    stop("The sampling method must be a character string of length 1.")
-  }
-  # Check that method is valid sampling option
-  method <- tolower(method)
-  if (!(method %in% c("srs", "sys_eq", "sys_pps", "chromy_pps", "seq_pps", "sys"))) {
-    stop("The sampling method must be one of 'srs', 'sys_eq', 'sys_pps', or 'chromy_pps'.")
-  }
-
-
-  # Check that strata is a vector of character strings
-  if (!is.null(strata)) {
-    if (!is.character(strata) || length(strata) < 1) {
-      stop("If strata is not NULL, it must be a vector of character strings of variable names.")
-    }
-    # Check that each strata appears as a column in the frame
-    if (!all(strata %in% names(frame))) {
-      stop("If strata is not NULL, all strata variables must be present on the frame.")
-    }
-  }
-
-
-  # Check that n is a positive integer if strata is NULL
   if (is.null(strata)) {
-    # Check if n needs to/can be coerced to an integer
-    if (!is.numeric(n) || length(n) != 1 || n <= 0 || n != round(n)) {
-      stop("Since strata is NULL, n must be a positive integer of length 1.")
-    }
+    stop_if_invalid(
+      checkmate::check_int(n, lower = 1),
+      "Since strata is NULL, n must be a positive integer of length 1."
+    )
   } else {
-    # Check that n is a data frame, tibble, or data.table if strata is not NULL
-    if (!(inherits(n, "data.frame")) &&
-      !(inherits(n, "data.table")) &&
-      !(inherits(n, "tibble"))) {
-      stop("Since strata is not NULL, n must be a data frame, data.table, or tibble.")
-    }
+    check_strata_vars(strata, frame)
+    check_n_table(n, strata)
 
-
-    # Check that there is a 1:1 correspondence between the distinct strata on frame and the values on the sample size table, except for sample_size
-    if (!all(strata %in% names(n))) {
-      stop("Since strata is not NULL, all strata variables must be present on the sample size table, n.")
-    }
-
+    # Check that there is a 1:1 correspondence between the distinct strata on frame and the values on the sample size table
     get_distinct_str <- function(dat) {
       dat |>
         tidytable::distinct(tidytable::all_of(strata)) |>
@@ -168,10 +132,6 @@ select_sample <- function(frame, method, n, outall = FALSE, strata = NULL, mos =
 
     class_frame <- lapply(check_frame, class) |> unlist()
     class_n <- lapply(check_n, class) |> unlist()
-
-    if (nrow(n) != nrow(check_n)) {
-      stop("There are repeated strata values on the sample size table. Must be unique and no repeats.")
-    }
 
     if (!all(class_frame == class_n)) {
       diffc <- names(class_frame)[which(class_frame != class_n)] |>
@@ -216,52 +176,19 @@ select_sample <- function(frame, method, n, outall = FALSE, strata = NULL, mos =
         stop(paste("There are strata values on frame but not sample (", txtn, ")."))
       }
     }
-
-    # Check that sample_size is present on the sample size table, n
-    if (!("sample_size" %in% names(n))) {
-      stop("Since strata is not NULL, the sample size table, n,  must have a column named 'sample_size'.")
-    }
-    # Additionally, check that there are no missing values on entire n frame
-    if (any(is.na(n$sample_size))) {
-      stop("Since strata is not NULL, the sample size table, n, must not have any missing values.")
-    }
-    # Check that sample_size is a positive integer for each value
-    if (!(is.numeric(n$sample_size)) || min(n$sample_size) <= 0 || sum(round(n$sample_size)) != sum(n$sample_size) || sum(is.na(n$sample_size)) > 0) {
-      stop("Since strata is not NULL, each value of sample_size must be a positive, non-missing integer.")
-    }
   }
 
+  stop_if_invalid(
+    checkmate::check_flag(outall),
+    "outall must be either TRUE or FALSE."
+  )
 
-  # Check for valid values of outall
-  if (length(outall) != 1 && !is.logical(outall)) {
-    stop("outall must be a single logical value of length 1.")
-  }
-  if (!(outall %in% c(TRUE, FALSE))) {
-    stop("outall must be either TRUE or FALSE, case sensitive. Cannot be missing or NULL.")
-  }
-
-
-  # Check that mos is NULL or a character string of length 1
   if (!is.null(mos)) {
     # Check that method is valid for mos
     if (!(method %in% c("sys_pps", "chromy_pps", "seq_pps"))) {
       stop("Since mos is not NULL, sampling method must be either 'sys_pps' or 'chromy_pps'.")
     }
-    if (!is.character(mos) || length(mos) != 1) {
-      stop("Since mos is not NULL, it must be a character string of length 1.")
-    }
-    # Check that mos is a column in the frame
-    if (!(mos %in% names(frame))) {
-      stop("Since mos is not NULL, it must be a variable on the frame.")
-    }
-    # Check that mos is numeric and has no missing values
-    if (!is.numeric(frame[[mos]]) || sum(is.na(frame[[mos]])) > 0) {
-      stop("Since mos is not NULL, it must be numeric with no missing values.")
-    }
-    # Check that mos is positive for every unit
-    if (any(frame[[mos]] <= 0)) {
-      stop("Since mos is not NULL, it must be greater than 0 for every unit on the frame.")
-    }
+    check_string_mos(mos, frame)
   } else {
     # If mos is NULL, check that method is valid for no mos
     if (!(method %in% c("srs", "sys_eq", "sys"))) {
@@ -272,18 +199,19 @@ select_sample <- function(frame, method, n, outall = FALSE, strata = NULL, mos =
 
   # Check that sort_vars is a list of character strings that appear as variables on the frame
   if (!is.null(sort_vars)) {
-    if (!is.character(sort_vars) || length(sort_vars) < 1) {
-      stop("Since sort_vars is not NULL, it must be a vector of character strings of variable names from the sampling frame.")
-    }
-    # Check that each sort_var appears as a column in the frame
-    if (!all(sort_vars %in% names(frame))) {
-      stop("Since sort_vars is not NULL, all sorting variables must be present on the sampling frame.")
-    }
-    # Check that, if there are strata variables, there is no overlap between sort_vars and strata
+    stop_if_invalid(
+      checkmate::check_character(sort_vars, min.len = 1, any.missing = FALSE),
+      "Since sort_vars is not NULL, it must be a vector of character strings of variable names from the sampling frame."
+    )
+    stop_if_invalid(
+      checkmate::check_names(names(frame), must.include = sort_vars),
+      "Since sort_vars is not NULL, all sorting variables must be present on the sampling frame."
+    )
     if (!is.null(strata)) {
-      if (any(sort_vars %in% strata)) {
-        stop("Since sort_vars is not NULL, it must not overlap with the strata variables.")
-      }
+      stop_if_invalid(
+        checkmate::check_disjunct(sort_vars, strata),
+        "Since sort_vars is not NULL, it must not overlap with the strata variables."
+      )
     }
     # Check that sampling method is not srs
     if (method == "srs") {
@@ -297,16 +225,12 @@ select_sample <- function(frame, method, n, outall = FALSE, strata = NULL, mos =
   }
 
 
-  # Check that sort_method is a character string of length 1
+  # Check that sort_method is a valid sorting option
   if (!is.null(sort_method)) {
-    if (!is.character(sort_method) || length(sort_method) != 1) {
-      stop("The sorting method must be a character string of length 1.")
-    }
-    # Check that sort_method is valid sorting option
-    sort_method <- tolower(sort_method)
-    if (!(sort_method %in% c("serpentine", "nest"))) {
-      stop("The sorting method must be one of 'serpentine' or 'nest'.")
-    }
+    stop_if_invalid(
+      checkmate::check_choice(sort_method, c("serpentine", "nest")),
+      "The sorting method must be one of 'serpentine' or 'nest'."
+    )
     # Check that sort_vars is not NULL
     if (is.null(sort_vars)) {
       stop("Since sort_method is not NULL, sort_vars must also not be NULL.")

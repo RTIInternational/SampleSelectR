@@ -140,8 +140,8 @@ test_that("invalid inputs give errors", {
   sizes <- data.frame(region = c("A", "B"), sample_size = c(1, 1))
   quiet <- function(...) suppressMessages(identify_setaside_certainty(...))
 
-  expect_error(quiet(as.list(frame), n = 1, mos = "mos"), "data frame")
-  expect_error(quiet(frame, n = 1, mos = "nope"), "no column")
+  expect_error(quiet(as.list(frame), n = 1, mos = "mos"), "type 'data.frame'")
+  expect_error(quiet(frame, n = 1, mos = "nope"), "must include")
   expect_error(
     quiet(transform(frame, mos = c(0, 1, 2, 3)), n = 1, mos = "mos"),
     "greater than 0"

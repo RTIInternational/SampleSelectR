@@ -94,23 +94,21 @@ identify_setaside_certainty <- function(frame, n, mos, strata = NULL, threshold 
                                         mos_var = "CertaintyMOS",
                                         strata_var = "CertaintyStratum") {
   #### Assertion checks ####
-  check_frame_type(frame)
-  if (nrow(frame) < 1) {
-    stop("The frame must have at least one row.")
-  }
-  if (!is.character(mos) || length(mos) != 1) {
-    stop("`mos` must be a character string of length 1.")
-  }
+  checkmate::assert_data_frame(frame, min.rows = 1)
   check_string_mos(mos, frame)
-  if (!is.numeric(threshold) || length(threshold) != 1 || is.na(threshold) || threshold <= 0) {
-    stop("`threshold` must be a single positive number.")
-  }
 
-  is_name <- function(x) is.character(x) && length(x) == 1 && !is.na(x) && nzchar(x)
+  # checkmate's `lower` bound is inclusive, so strict positivity is checked by hand
+  threshold_ok <- checkmate::check_number(threshold, finite = TRUE)
+  if (isTRUE(threshold_ok) && threshold <= 0) {
+    threshold_ok <- paste0("Must be greater than 0, but is ", threshold)
+  }
+  stop_if_invalid(threshold_ok, "`threshold` must be a single positive number.")
+
   for (arg in c("certainty_label", "flag_var", "mos_var", "strata_var")) {
-    if (!is_name(get(arg))) {
-      stop("`", arg, "` must be a single non-empty character string.")
-    }
+    stop_if_invalid(
+      checkmate::check_string(get(arg), min.chars = 1),
+      paste0("`", arg, "` must be a single non-empty character string.")
+    )
   }
   new_vars <- c(flag_var, mos_var, strata_var)
   if (anyDuplicated(new_vars)) {
@@ -125,28 +123,16 @@ identify_setaside_certainty <- function(frame, n, mos, strata = NULL, threshold 
   }
 
   if (is.null(strata)) {
-    if (!is.numeric(n) || length(n) != 1 || is.na(n) || n <= 0 || n != round(n)) {
-      stop("Since strata is NULL, n must be a positive integer of length 1.")
-    }
+    stop_if_invalid(
+      checkmate::check_int(n, lower = 1),
+      "Since strata is NULL, n must be a positive integer of length 1."
+    )
     stratum_label <- rep("Noncertainty", nrow(frame))
     n_by_label <- c(Noncertainty = n)
   } else {
-    if (!is.character(strata) || length(strata) < 1) {
-      stop("If strata is not NULL, it must be a vector of character strings of variable names.")
-    }
-    if (!all(strata %in% names(frame))) {
-      stop("If strata is not NULL, all strata variables must be present on the frame.")
-    }
-    if (!inherits(n, "data.frame")) {
-      stop("Since strata is not NULL, n must be a data frame, data.table, or tibble.")
-    }
-    if (!all(c(strata, "sample_size") %in% names(n))) {
-      stop("Since strata is not NULL, n must have all strata variables and a column named 'sample_size'.")
-    }
+    check_strata_vars(strata, frame)
+    check_n_table(n, strata)
     ss <- n[["sample_size"]]
-    if (!is.numeric(ss) || anyNA(ss) || any(ss <= 0) || any(ss != round(ss))) {
-      stop("Since strata is not NULL, each value of sample_size must be a positive, non-missing integer.")
-    }
 
     strata_values <- function(dat) {
       as.data.frame(lapply(strata, function(v) as.character(dat[[v]])))
@@ -157,9 +143,6 @@ identify_setaside_certainty <- function(frame, n, mos, strata = NULL, threshold 
     stratum_label <- make_label(frame_vals)
     n_label <- make_label(n_vals)
 
-    if (anyDuplicated(n_vals)) {
-      stop("There are repeated strata values on the sample size table. Must be unique and no repeats.")
-    }
     # Different strata can give the same label when values contain "_",
     # e.g. "A_B" + "C" and "A" + "B_C" both give "A_B_C"
     if (anyDuplicated(n_label) ||
