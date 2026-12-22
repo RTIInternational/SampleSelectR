@@ -16,8 +16,6 @@
 
 * New `identify_setaside_certainty()` iteratively identifies units with expected hits at or above a threshold (default 1) to set aside as certainty units before PPS sampling. It returns the frame with a certainty flag, a measure of size to use for sampling, and a new strata variable that puts all certainty units in one stratum, along with an updated sample size table for `select_sample()`.
 
-* The alternative method names `"sys"` (for `"sys_eq"`) and `"seq_pps"` (for `"chromy_pps"`) in `select_sample()` are now documented.
-
 ## Minor improvements and bug fixes
 
 * SampleSelectR no longer depends on tidytable or data.table. It now uses base R plus checkmate, rlang, and tibble, and data.table is only suggested. Apart from the `sys()` fix above, the same seed gives the same sample as in version 1.0.0.
