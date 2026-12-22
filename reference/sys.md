@@ -47,6 +47,14 @@ An object of the same class as `frame` (`data.frame`, `tibble`, or
 
   Equal to N / n for selected units, NA otherwise.
 
+## Details
+
+The selection is the same as
+[`sys_pps()`](https://rtiinternational.github.io/SampleSelectR/reference/sys_pps.md)
+with every unit given the same measure of size: the sampling interval is
+k = N / n, and the rows selected are floor(r), floor(r + k), ...,
+floor(r + (n - 1)k), where r is a random start in \[1, k + 1).
+
 ## References
 
 Kalton, G. (1983). *Introduction to Survey Sampling*. SAGE Publications.
