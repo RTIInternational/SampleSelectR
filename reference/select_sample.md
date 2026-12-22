@@ -73,11 +73,12 @@ select_sample(
 
 ## Value
 
-A tidytable object containing the entire frame with a selection
-indicator or just the sample, dependent on the value of outall.
-Selection probability and sampling weight are also included. May include
-various summary messages to the console when applicable for certain
-sampling methods.
+An object of the same class as `frame` (`data.frame`, `tibble`, or
+`data.table`) containing the entire frame with a selection indicator or
+just the sample, dependent on the value of outall. If strata is not
+NULL, the strata variables are the first columns. Selection probability
+and sampling weight are also included. May include various summary
+messages to the console when applicable for certain sampling methods.
 
 ## Examples
 
@@ -106,7 +107,7 @@ county_2023 |>
 #> Stratum: Region = Midwest
 #> --Frame size: 1055
 #> --Sample size: 25
-#> # A tidytable: 100 × 27
+#> # A tibble: 100 × 27
 #>    Region GEOID Name    State Division Pop_Tot Pop_Pct_White_NH Pop_Pct_Black_NH
 #>    <fct>  <chr> <chr>   <chr> <fct>      <dbl>            <dbl>            <dbl>
 #>  1 South  05043 Drew C… AR    West So…   17143             64.9           26.7  
@@ -146,7 +147,7 @@ sample_sys_eq <- ipeds |>
 # the SelectionIndicator column.
 
 sample_sys_eq
-#> # A tidytable: 5,914 × 19
+#> # A tibble: 5,914 × 19
 #>    UNITID INSTNM      STABBR  FIPS OBEREG ICLEVEL SECTOR LOCALE DEGGRANT HLOFFER
 #>     <dbl> <chr>       <chr>  <dbl> <fct>  <fct>   <fct>  <fct>  <fct>    <fct>  
 #>  1 180203 Aaniiih Na… MT        30 Rocky… Four o… Publi… Rural… Degree-… Bachel…
@@ -188,7 +189,7 @@ sample_sys_pps <- ipeds |>
 # the NumberHits column can be summed and should total to the desired sample size.
 
 sample_sys_pps
-#> # A tidytable: 246 × 19
+#> # A tibble: 246 × 19
 #>    UNITID INSTNM      STABBR  FIPS OBEREG ICLEVEL SECTOR LOCALE DEGGRANT HLOFFER
 #>     <dbl> <chr>       <chr>  <dbl> <fct>  <fct>   <fct>  <fct>  <fct>    <fct>  
 #>  1 214731 Pennsylvan… PA        42 Mid E… Four o… Publi… Subur… Degree-… Bachel…
@@ -238,7 +239,7 @@ puma_2023 |>
 #> Stratum: Region = Midwest
 #> --Frame size: 506
 #> --Sample size: 125
-#> # A tidytable: 500 × 28
+#> # A tibble: 500 × 28
 #>    Region GEOID   Name  State Division Pop_Tot Pop_Pct_White_NH Pop_Pct_Black_NH
 #>    <fct>  <chr>   <chr> <chr> <fct>      <dbl>            <dbl>            <dbl>
 #>  1 South  1000102 Grea… DE    South A…  122304             36.0            41.5 

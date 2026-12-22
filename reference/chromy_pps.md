@@ -45,10 +45,10 @@ chromy_pps(frame, n, mos, outall = FALSE, curstrat = NULL)
 
 ## Value
 
-Returns an object of type tidytable that contains the weight, expected
-hits (selection probability for nonreplacement designs), and number of
-hits plus all original variables. Include a SelectionIndicator variable
-if outall=TRUE
+Returns an object of the same class as `frame` (`data.frame`, `tibble`,
+or `data.table`) that contains the weight, expected hits (selection
+probability for nonreplacement designs), and number of hits plus all
+original variables. Include a SelectionIndicator variable if outall=TRUE
 
 ## References
 
@@ -64,13 +64,13 @@ Washington, DC: American Statistical Association.
 # LA county will be selected two or three times based on expected hits
 # Cook, Harris, and Maricopa will be selected one or two times based on expected hits
 
-county_2023 |>
-  tidytable::select(GEOID, Name, Pop_Tot) |>
-  chromy_pps(n = 75, mos = "Pop_Tot") |>
-  tidytable::arrange(desc(ExpectedHits))
+counties <- county_2023[c("GEOID", "Name", "Pop_Tot")]
+
+samp <- chromy_pps(counties, n = 75, mos = "Pop_Tot")
 #> Frame size: 3144
 #> Sample size: 75
-#> # A tidytable: 73 × 6
+samp[order(samp$ExpectedHits, decreasing = TRUE), ]
+#> # A tibble: 73 × 6
 #>    GEOID Name                     Pop_Tot ExpectedHits NumberHits SamplingWeight
 #>    <chr> <chr>                      <dbl>        <dbl>      <dbl>          <dbl>
 #>  1 06037 Los Angeles County, Cal… 9848406        2.22           3          0.450
@@ -85,13 +85,11 @@ county_2023 |>
 #> 10 32003 Clark County, Nevada     2293764        0.518          1          1.93 
 #> # ℹ 63 more rows
 
-county_2023 |>
-  tidytable::select(GEOID, Name, Pop_Tot) |>
-  chromy_pps(n = 75, mos = "Pop_Tot", outall = TRUE) |>
-  tidytable::arrange(desc(ExpectedHits))
+samp_all <- chromy_pps(counties, n = 75, mos = "Pop_Tot", outall = TRUE)
 #> Frame size: 3144
 #> Sample size: 75
-#> # A tidytable: 3,144 × 7
+samp_all[order(samp_all$ExpectedHits, decreasing = TRUE), ]
+#> # A tibble: 3,144 × 7
 #>    GEOID Name  Pop_Tot ExpectedHits NumberHits SelectionIndicator SamplingWeight
 #>    <chr> <chr>   <dbl>        <dbl>      <dbl> <lgl>                       <dbl>
 #>  1 06037 Los … 9848406        2.22           2 TRUE                        0.450

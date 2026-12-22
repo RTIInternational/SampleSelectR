@@ -128,7 +128,8 @@ and the new strata. Must not already be on the frame. Defaults are
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list with two elements:</p><dl><dt>frame</dt>
-<dd><p>A <code>data.table</code> with the original columns plus three new
+<dd><p>The frame, in the same class as the input (<code>data.frame</code>,
+<code>tibble</code>, or <code>data.table</code>), with the original columns plus three new
 columns (names shown are the defaults):</p><dl><dt>Certainty</dt>
 <dd><p>TRUE if the unit is set aside as a certainty unit,
 FALSE otherwise.</p></dd>
@@ -151,8 +152,8 @@ the frame in level order (several strata variables).</p></dd>
 </dl></dd>
 
 <dt>n</dt>
-<dd><p>A sample size table with columns <code>strata_var</code> and
-<code>sample_size</code>. Non-certainty strata have their sample size reduced by
+<dd><p>A sample size table, in the same class as <code>frame</code>, with columns
+<code>strata_var</code> and <code>sample_size</code>. Non-certainty strata have their sample size reduced by
 the number of certainty units set aside from them, and the certainty
 stratum's sample size is the number of certainty units. Strata with no
 units left are dropped, and the certainty stratum is included only if
@@ -194,7 +195,7 @@ once with a sampling weight of 1.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Stratum: West</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> --Certainty units set aside: 13; remaining sample size: 37</span>
 <span class="r-in"><span><span class="va">setaside</span><span class="op">$</span><span class="va">n</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tidytable: 5 × 2</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 5 × 2</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   CertaintyStratum sample_size</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Certainty                 28</span>

@@ -32,7 +32,12 @@ sys(frame, n, curstrat = NULL, outall = FALSE)
 
 ## Value
 
-a `data.table` with the original columns plus:
+An object of the same class as `frame` (`data.frame`, `tibble`, or
+`data.table`) with the original columns plus:
+
+- SelectionIndicator:
+
+  TRUE if selected, FALSE otherwise. Only included if `outall = TRUE`.
 
 - SelectionProbability:
 
@@ -40,19 +45,7 @@ a `data.table` with the original columns plus:
 
 - SamplingWeight:
 
-  Equal to N / n for all units.
-
-- SelectionIndicator:
-
-  TRUE if selected, FALSE otherwise.-only included if `outall=TRUE`
-
-- NumberHits:
-
-  1 if selected, 0 otherwise.
-
-- ExpectedHits:
-
-  Equal to SelectionProbability.
+  Equal to N / n for selected units, NA otherwise.
 
 ## References
 
@@ -63,15 +56,14 @@ https://doi.org/10.4135/9781412984683
 
 ``` r
 
-# Sort by REGION, DIVISION, and Pop_Tot, then take a sample
-puma_2023 |>
-  tidytable::arrange(Region, Division, Pop_Tot) |>
-  sys(n = 50, outall = FALSE)
+# Sort by Region, Division, and Pop_Tot, then take a sample
+puma_sorted <- puma_2023[order(puma_2023$Region, puma_2023$Division, puma_2023$Pop_Tot), ]
+sys(puma_sorted, n = 50, outall = FALSE)
 #> Frame size: 2462
 #> Sample size: 50
 #> Sampling interval (k): 49.24
 #> Random start (r): 21.3609863865003
-#> # A tidytable: 50 × 27
+#> # A tibble: 50 × 27
 #>    GEOID   Name  State Region Division Pop_Tot Pop_Pct_White_NH Pop_Pct_Black_NH
 #>    <chr>   <chr> <chr> <fct>  <fct>      <dbl>            <dbl>            <dbl>
 #>  1 2500605 Midd… MA    North… New Eng…  113411            54.2             5.23 
@@ -93,14 +85,12 @@ puma_2023 |>
 #> #   Pop_Pct_75plus <dbl>, Pop_Pct_1517 <dbl>, Pop_Pct_1824 <dbl>, …
 
 # Return full dataset with selection indicators
-puma_2023 |>
-  tidytable::arrange(Region, Division, Pop_Tot) |>
-  sys(n = 50, outall = TRUE)
+sys(puma_sorted, n = 50, outall = TRUE)
 #> Frame size: 2462
 #> Sample size: 50
 #> Sampling interval (k): 49.24
 #> Random start (r): 11.6371351429727
-#> # A tidytable: 2,462 × 28
+#> # A tibble: 2,462 × 28
 #>    GEOID   Name  State Region Division Pop_Tot Pop_Pct_White_NH Pop_Pct_Black_NH
 #>    <chr>   <chr> <chr> <fct>  <fct>      <dbl>            <dbl>            <dbl>
 #>  1 2500505 Worc… MA    North… New Eng…   99893             51.7            9.42 

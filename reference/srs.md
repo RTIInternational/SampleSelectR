@@ -32,21 +32,21 @@ srs(frame, n, outall = FALSE, curstrat = NULL)
 
 ## Value
 
-A tidytable object containing the entire frame with a selection
-indicator or just the sample, dependent on the value of outall.
-Selection probability and sampling weight are also included. The sample
-size, n, and the population size, N, are printed to the console.
+An object of the same class as `frame` (`data.frame`, `tibble`, or
+`data.table`) containing the entire frame with a selection indicator or
+just the sample, dependent on the value of outall. Selection probability
+and sampling weight are also included. The sample size, n, and the
+population size, N, are printed to the console.
 
 ## Examples
 
 ``` r
 # Random sample of 200 universities, only sampled rows returned
 ipeds |>
-  tidytable::filter(!is.na(ENRTOT)) |>
   srs(n = 200, outall = FALSE)
 #> Frame size: 5914
 #> Sample size: 200
-#> # A tidytable: 200 × 18
+#> # A tibble: 200 × 18
 #>    UNITID INSTNM      STABBR  FIPS OBEREG ICLEVEL SECTOR LOCALE DEGGRANT HLOFFER
 #>     <dbl> <chr>       <chr>  <dbl> <fct>  <fct>   <fct>  <fct>  <fct>    <fct>  
 #>  1 100690 Amridge Un… AL         1 South… Four o… Priva… City:… Degree-… Doctor…
@@ -66,11 +66,10 @@ ipeds |>
 
 # Return full dataset with selection indicators
 ipeds |>
-  tidytable::filter(!is.na(ENRTOT)) |>
   srs(n = 200, outall = TRUE)
 #> Frame size: 5914
 #> Sample size: 200
-#> # A tidytable: 5,914 × 19
+#> # A tibble: 5,914 × 19
 #>    UNITID INSTNM      STABBR  FIPS OBEREG ICLEVEL SECTOR LOCALE DEGGRANT HLOFFER
 #>     <dbl> <chr>       <chr>  <dbl> <fct>  <fct>   <fct>  <fct>  <fct>    <fct>  
 #>  1 100654 Alabama A … AL         1 South… Four o… Publi… City:… Degree-… Doctor…

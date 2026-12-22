@@ -44,8 +44,9 @@ sys_pps(frame, n, mos, outall = FALSE, curstrat = NULL)
 
 ## Value
 
-Returns an object of type tidytable that contains the weight, selection
-probability, number of hits, etc plus all original variables.
+Returns an object of the same class as `frame` (`data.frame`, `tibble`,
+or `data.table`) that contains the weight, selection probability, number
+of hits, etc plus all original variables.
 
 ## Examples
 
@@ -58,7 +59,7 @@ sys_pps(county_2023, mos = "Pop_Tot", n = 75, outall = FALSE)
 #> Sample size: 75
 #> Sampling interval (k): 4431833.86666667
 #> Random start (r): 3657350.49121355
-#> # A tidytable: 73 × 28
+#> # A tibble: 73 × 28
 #>    GEOID Name    State Region Division Pop_Tot Pop_Pct_White_NH Pop_Pct_Black_NH
 #>    <chr> <chr>   <chr> <fct>  <fct>      <dbl>            <dbl>            <dbl>
 #>  1 01097 Mobile… AL    South  East So…  413162             55.3            35.9 
@@ -85,7 +86,7 @@ sys_pps(county_2023, mos = "Pop_Tot", n = 75, outall = TRUE)
 #> Sample size: 75
 #> Sampling interval (k): 4431833.86666667
 #> Random start (r): 3563586.76931272
-#> # A tidytable: 3,144 × 29
+#> # A tibble: 3,144 × 29
 #>    GEOID Name    State Region Division Pop_Tot Pop_Pct_White_NH Pop_Pct_Black_NH
 #>    <chr> <chr>   <chr> <fct>  <fct>      <dbl>            <dbl>            <dbl>
 #>  1 01001 Autaug… AL    South  East So…   59285             71.7            20.0 

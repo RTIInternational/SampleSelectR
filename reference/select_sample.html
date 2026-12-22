@@ -104,7 +104,7 @@ with sort_var; i.e., both must be NULL or both must be not NULL. Default is NULL
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tidytable object containing the entire frame with a selection indicator or just the sample, dependent on the value of outall.
+    <p>An object of the same class as <code>frame</code> (<code>data.frame</code>, <code>tibble</code>, or <code>data.table</code>) containing the entire frame with a selection indicator or just the sample, dependent on the value of outall. If strata is not NULL, the strata variables are the first columns.
 Selection probability and sampling weight are also included. May include various summary messages to the console when applicable for
 certain sampling methods.</p>
     </div>
@@ -135,7 +135,7 @@ certain sampling methods.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Stratum: Region = Midwest</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> --Frame size: 1055</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> --Sample size: 25</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tidytable: 100 × 27</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 100 × 27</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Region GEOID Name    State Division Pop_Tot Pop_Pct_White_NH Pop_Pct_Black_NH</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> South  05043 Drew C… AR    West So…   <span style="text-decoration: underline;">17</span>143             64.9           26.7  </span>
@@ -175,7 +175,7 @@ certain sampling methods.</p>
 <span class="r-in"><span><span class="co"># the SelectionIndicator column.</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">sample_sys_eq</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tidytable: 5,914 × 19</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 5,914 × 19</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    UNITID INSTNM      STABBR  FIPS OBEREG ICLEVEL SECTOR LOCALE DEGGRANT HLOFFER</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> <span style="text-decoration: underline;">180</span>203 Aaniiih Na… MT        30 Rocky… Four o… Publi… Rural… Degree-… Bachel…</span>
@@ -217,7 +217,7 @@ certain sampling methods.</p>
 <span class="r-in"><span><span class="co"># the NumberHits column can be summed and should total to the desired sample size.</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">sample_sys_pps</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tidytable: 246 × 19</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 246 × 19</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    UNITID INSTNM      STABBR  FIPS OBEREG ICLEVEL SECTOR LOCALE DEGGRANT HLOFFER</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> <span style="text-decoration: underline;">214</span>731 Pennsylvan… PA        42 Mid E… Four o… Publi… Subur… Degree-… Bachel…</span>
@@ -267,7 +267,7 @@ certain sampling methods.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Stratum: Region = Midwest</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> --Frame size: 506</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> --Sample size: 125</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tidytable: 500 × 28</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 500 × 28</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Region GEOID   Name  State Division Pop_Tot Pop_Pct_White_NH Pop_Pct_Black_NH</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> South  1000102 Grea… DE    South A…  <span style="text-decoration: underline;">122</span>304             36.0            41.5 </span>

@@ -166,111 +166,138 @@ irrelevant inputs are entered, an error message will be displayed.
 # - SD_ENRTOT: standard deviation of total enrollment per region
 # - Filter out rows with missing ENRTOT to ensure accurate variance estimates
 
-ipeds_summary <- ipeds |>
-  tidytable::filter(!is.na(ENRTOT)) |>
-  tidytable::group_by(OBEREG) |>
-  tidytable::summarize(
-    N = tidytable::n(),
-    SD_ENRTOT = stats::sd(ENRTOT)
-  ) |>
-  tidytable::ungroup()
+enrolled <- ipeds[!is.na(ipeds$ENRTOT), ]
+enrollment <- split(enrolled$ENRTOT, enrolled$OBEREG, drop = TRUE)
+ipeds_summary <- data.frame(
+  OBEREG = names(enrollment),
+  N = lengths(enrollment),
+  SD_ENRTOT = vapply(enrollment, stats::sd, numeric(1))
+)
 
 # Example of proportional allocation
 ipeds_summary |>
-  tidytable::mutate(
-    n = allocate("proportional", N.h = N, n.samp = 500)
-  )
+  transform(n = allocate("proportional", N.h = N, n.samp = 500))
 #> Sample allocation of 500 using proportional with the relevant inputs:
 #>   N.h = 7, 299, 971, 851, 468, 1467, 633, 216, 870, 132
 #> 
 #> Output:
 #>  rounded = 2, 25, 82, 72, 40, 124, 53, 18, 73, 11
-#> # A tidytable: 10 × 4
-#>    OBEREG                                                      N SD_ENRTOT     n
-#>    <fct>                                                   <int>     <dbl> <int>
-#>  1 U.S. Service schools                                        7     1680.     2
-#>  2 New England (CT, ME, MA, NH, RI, VT)                      299    11800.    25
-#>  3 Mid East (DE, DC, MD, NJ, NY, PA)                         971     5956.    82
-#>  4 Great Lakes (IL, IN, MI, OH, WI)                          851     7537.    72
-#>  5 Plains (IA, KS, MN, MO, NE, ND, SD)                       468     5830.    40
-#>  6 Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA,…  1467     7293.   124
-#>  7 Southwest (AZ, NM, OK, TX)                                633    11149.    53
-#>  8 Rocky Mountains (CO, ID, MT, UT, WY)                      216    14784.    18
-#>  9 Far West (AK, CA, HI, NV, OR, WA)                         870     7641.    73
-#> 10 Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, …   132     2981.    11
+#>                                                                                                                OBEREG
+#> U.S. Service schools                                                                             U.S. Service schools
+#> New England (CT, ME, MA, NH, RI, VT)                                             New England (CT, ME, MA, NH, RI, VT)
+#> Mid East (DE, DC, MD, NJ, NY, PA)                                                   Mid East (DE, DC, MD, NJ, NY, PA)
+#> Great Lakes (IL, IN, MI, OH, WI)                                                     Great Lakes (IL, IN, MI, OH, WI)
+#> Plains (IA, KS, MN, MO, NE, ND, SD)                                               Plains (IA, KS, MN, MO, NE, ND, SD)
+#> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV) Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV)
+#> Southwest (AZ, NM, OK, TX)                                                                 Southwest (AZ, NM, OK, TX)
+#> Rocky Mountains (CO, ID, MT, UT, WY)                                             Rocky Mountains (CO, ID, MT, UT, WY)
+#> Far West (AK, CA, HI, NV, OR, WA)                                                   Far West (AK, CA, HI, NV, OR, WA)
+#> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)   Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)
+#>                                                               N SD_ENRTOT   n
+#> U.S. Service schools                                          7  1680.114   2
+#> New England (CT, ME, MA, NH, RI, VT)                        299 11800.299  25
+#> Mid East (DE, DC, MD, NJ, NY, PA)                           971  5956.320  82
+#> Great Lakes (IL, IN, MI, OH, WI)                            851  7536.599  72
+#> Plains (IA, KS, MN, MO, NE, ND, SD)                         468  5830.009  40
+#> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV) 1467  7293.449 124
+#> Southwest (AZ, NM, OK, TX)                                  633 11149.007  53
+#> Rocky Mountains (CO, ID, MT, UT, WY)                        216 14783.837  18
+#> Far West (AK, CA, HI, NV, OR, WA)                           870  7641.364  73
+#> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)   132  2981.449  11
 
 # Example of power allocation
 ipeds_summary |>
-  tidytable::mutate(
-    n = allocate("power", N.h = N, power = 0.5, n.samp = 500)
-  )
+  transform(n = allocate("power", N.h = N, power = 0.5, n.samp = 500))
 #> Sample allocation of 500 using power with the relevant inputs:
 #>   N.h = 7, 299, 971, 851, 468, 1467, 633, 216, 870, 132
 #>   power = 0.5
 #> 
 #> Output:
 #>  rounded = 6, 39, 70, 66, 49, 87, 57, 33, 67, 26
-#> # A tidytable: 10 × 4
-#>    OBEREG                                                      N SD_ENRTOT     n
-#>    <fct>                                                   <int>     <dbl> <int>
-#>  1 U.S. Service schools                                        7     1680.     6
-#>  2 New England (CT, ME, MA, NH, RI, VT)                      299    11800.    39
-#>  3 Mid East (DE, DC, MD, NJ, NY, PA)                         971     5956.    70
-#>  4 Great Lakes (IL, IN, MI, OH, WI)                          851     7537.    66
-#>  5 Plains (IA, KS, MN, MO, NE, ND, SD)                       468     5830.    49
-#>  6 Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA,…  1467     7293.    87
-#>  7 Southwest (AZ, NM, OK, TX)                                633    11149.    57
-#>  8 Rocky Mountains (CO, ID, MT, UT, WY)                      216    14784.    33
-#>  9 Far West (AK, CA, HI, NV, OR, WA)                         870     7641.    67
-#> 10 Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, …   132     2981.    26
+#>                                                                                                                OBEREG
+#> U.S. Service schools                                                                             U.S. Service schools
+#> New England (CT, ME, MA, NH, RI, VT)                                             New England (CT, ME, MA, NH, RI, VT)
+#> Mid East (DE, DC, MD, NJ, NY, PA)                                                   Mid East (DE, DC, MD, NJ, NY, PA)
+#> Great Lakes (IL, IN, MI, OH, WI)                                                     Great Lakes (IL, IN, MI, OH, WI)
+#> Plains (IA, KS, MN, MO, NE, ND, SD)                                               Plains (IA, KS, MN, MO, NE, ND, SD)
+#> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV) Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV)
+#> Southwest (AZ, NM, OK, TX)                                                                 Southwest (AZ, NM, OK, TX)
+#> Rocky Mountains (CO, ID, MT, UT, WY)                                             Rocky Mountains (CO, ID, MT, UT, WY)
+#> Far West (AK, CA, HI, NV, OR, WA)                                                   Far West (AK, CA, HI, NV, OR, WA)
+#> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)   Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)
+#>                                                               N SD_ENRTOT  n
+#> U.S. Service schools                                          7  1680.114  6
+#> New England (CT, ME, MA, NH, RI, VT)                        299 11800.299 39
+#> Mid East (DE, DC, MD, NJ, NY, PA)                           971  5956.320 70
+#> Great Lakes (IL, IN, MI, OH, WI)                            851  7536.599 66
+#> Plains (IA, KS, MN, MO, NE, ND, SD)                         468  5830.009 49
+#> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV) 1467  7293.449 87
+#> Southwest (AZ, NM, OK, TX)                                  633 11149.007 57
+#> Rocky Mountains (CO, ID, MT, UT, WY)                        216 14783.837 33
+#> Far West (AK, CA, HI, NV, OR, WA)                           870  7641.364 67
+#> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)   132  2981.449 26
 
 # Example of Neyman allocation
 ipeds_summary |>
-  tidytable::mutate(
-    n = allocate("neyman", N.h = N, n.samp = 500, S.h = SD_ENRTOT)
-  )
+  transform(n = allocate("neyman", N.h = N, n.samp = 500, S.h = SD_ENRTOT))
 #> Sample allocation of 500 using neyman with the relevant inputs:
 #>   N.h = 7, 299, 971, 851, 468, 1467, 633, 216, 870, 132
 #>   S.h = 1680.11385668608, 11800.2993217881, 5956.31998862919, 7536.59885863143, 5830.00927558341, 7293.44943657165, 11149.0070418081, 14783.8369003426, 7641.36426053871, 2981.44889034106
 #> 
 #> Output:
 #>  rounded = 2, 38, 62, 69, 29, 115, 76, 34, 71, 4
-#> # A tidytable: 10 × 4
-#>    OBEREG                                                      N SD_ENRTOT     n
-#>    <fct>                                                   <int>     <dbl> <int>
-#>  1 U.S. Service schools                                        7     1680.     2
-#>  2 New England (CT, ME, MA, NH, RI, VT)                      299    11800.    38
-#>  3 Mid East (DE, DC, MD, NJ, NY, PA)                         971     5956.    62
-#>  4 Great Lakes (IL, IN, MI, OH, WI)                          851     7537.    69
-#>  5 Plains (IA, KS, MN, MO, NE, ND, SD)                       468     5830.    29
-#>  6 Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA,…  1467     7293.   115
-#>  7 Southwest (AZ, NM, OK, TX)                                633    11149.    76
-#>  8 Rocky Mountains (CO, ID, MT, UT, WY)                      216    14784.    34
-#>  9 Far West (AK, CA, HI, NV, OR, WA)                         870     7641.    71
-#> 10 Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, …   132     2981.     4
+#>                                                                                                                OBEREG
+#> U.S. Service schools                                                                             U.S. Service schools
+#> New England (CT, ME, MA, NH, RI, VT)                                             New England (CT, ME, MA, NH, RI, VT)
+#> Mid East (DE, DC, MD, NJ, NY, PA)                                                   Mid East (DE, DC, MD, NJ, NY, PA)
+#> Great Lakes (IL, IN, MI, OH, WI)                                                     Great Lakes (IL, IN, MI, OH, WI)
+#> Plains (IA, KS, MN, MO, NE, ND, SD)                                               Plains (IA, KS, MN, MO, NE, ND, SD)
+#> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV) Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV)
+#> Southwest (AZ, NM, OK, TX)                                                                 Southwest (AZ, NM, OK, TX)
+#> Rocky Mountains (CO, ID, MT, UT, WY)                                             Rocky Mountains (CO, ID, MT, UT, WY)
+#> Far West (AK, CA, HI, NV, OR, WA)                                                   Far West (AK, CA, HI, NV, OR, WA)
+#> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)   Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)
+#>                                                               N SD_ENRTOT   n
+#> U.S. Service schools                                          7  1680.114   2
+#> New England (CT, ME, MA, NH, RI, VT)                        299 11800.299  38
+#> Mid East (DE, DC, MD, NJ, NY, PA)                           971  5956.320  62
+#> Great Lakes (IL, IN, MI, OH, WI)                            851  7536.599  69
+#> Plains (IA, KS, MN, MO, NE, ND, SD)                         468  5830.009  29
+#> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV) 1467  7293.449 115
+#> Southwest (AZ, NM, OK, TX)                                  633 11149.007  76
+#> Rocky Mountains (CO, ID, MT, UT, WY)                        216 14783.837  34
+#> Far West (AK, CA, HI, NV, OR, WA)                           870  7641.364  71
+#> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)   132  2981.449   4
 
 # Example of Neyman allocation with a lower bound of 5
 ipeds_summary |>
-  tidytable::mutate(
-    n = allocate("neyman", N.h = N, n.samp = 500, S.h = SD_ENRTOT, lbound = 5)
-  )
+  transform(n = allocate("neyman", N.h = N, n.samp = 500, S.h = SD_ENRTOT, lbound = 5))
 #> Sample allocation of 500 using neyman with the relevant inputs:
 #>   N.h = 7, 299, 971, 851, 468, 1467, 633, 216, 870, 132
 #>   S.h = 1680.11385668608, 11800.2993217881, 5956.31998862919, 7536.59885863143, 5830.00927558341, 7293.44943657165, 11149.0070418081, 14783.8369003426, 7641.36426053871, 2981.44889034106
 #> 
 #> Output:
 #>  rounded = 5, 38, 61, 68, 29, 114, 75, 34, 71, 5
-#> # A tidytable: 10 × 4
-#>    OBEREG                                                      N SD_ENRTOT     n
-#>    <fct>                                                   <int>     <dbl> <int>
-#>  1 U.S. Service schools                                        7     1680.     5
-#>  2 New England (CT, ME, MA, NH, RI, VT)                      299    11800.    38
-#>  3 Mid East (DE, DC, MD, NJ, NY, PA)                         971     5956.    61
-#>  4 Great Lakes (IL, IN, MI, OH, WI)                          851     7537.    68
-#>  5 Plains (IA, KS, MN, MO, NE, ND, SD)                       468     5830.    29
-#>  6 Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA,…  1467     7293.   114
-#>  7 Southwest (AZ, NM, OK, TX)                                633    11149.    75
-#>  8 Rocky Mountains (CO, ID, MT, UT, WY)                      216    14784.    34
-#>  9 Far West (AK, CA, HI, NV, OR, WA)                         870     7641.    71
-#> 10 Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, …   132     2981.     5
+#>                                                                                                                OBEREG
+#> U.S. Service schools                                                                             U.S. Service schools
+#> New England (CT, ME, MA, NH, RI, VT)                                             New England (CT, ME, MA, NH, RI, VT)
+#> Mid East (DE, DC, MD, NJ, NY, PA)                                                   Mid East (DE, DC, MD, NJ, NY, PA)
+#> Great Lakes (IL, IN, MI, OH, WI)                                                     Great Lakes (IL, IN, MI, OH, WI)
+#> Plains (IA, KS, MN, MO, NE, ND, SD)                                               Plains (IA, KS, MN, MO, NE, ND, SD)
+#> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV) Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV)
+#> Southwest (AZ, NM, OK, TX)                                                                 Southwest (AZ, NM, OK, TX)
+#> Rocky Mountains (CO, ID, MT, UT, WY)                                             Rocky Mountains (CO, ID, MT, UT, WY)
+#> Far West (AK, CA, HI, NV, OR, WA)                                                   Far West (AK, CA, HI, NV, OR, WA)
+#> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)   Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)
+#>                                                               N SD_ENRTOT   n
+#> U.S. Service schools                                          7  1680.114   5
+#> New England (CT, ME, MA, NH, RI, VT)                        299 11800.299  38
+#> Mid East (DE, DC, MD, NJ, NY, PA)                           971  5956.320  61
+#> Great Lakes (IL, IN, MI, OH, WI)                            851  7536.599  68
+#> Plains (IA, KS, MN, MO, NE, ND, SD)                         468  5830.009  29
+#> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV) 1467  7293.449 114
+#> Southwest (AZ, NM, OK, TX)                                  633 11149.007  75
+#> Rocky Mountains (CO, ID, MT, UT, WY)                        216 14783.837  34
+#> Far West (AK, CA, HI, NV, OR, WA)                           870  7641.364  71
+#> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)   132  2981.449   5
 ```

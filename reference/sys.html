@@ -70,20 +70,14 @@
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>a <code>data.table</code> with the original columns plus:</p><dl><dt>SelectionProbability</dt>
+    <p>An object of the same class as <code>frame</code> (<code>data.frame</code>, <code>tibble</code>, or <code>data.table</code>) with the original columns plus:</p><dl><dt>SelectionIndicator</dt>
+<dd><p>TRUE if selected, FALSE otherwise. Only included if <code>outall = TRUE</code>.</p></dd>
+
+<dt>SelectionProbability</dt>
 <dd><p>Equal to n / N for all units.</p></dd>
 
 <dt>SamplingWeight</dt>
-<dd><p>Equal to N / n for all units.</p></dd>
-
-<dt>SelectionIndicator</dt>
-<dd><p>TRUE if selected, FALSE otherwise.-only included if <code>outall=TRUE</code></p></dd>
-
-<dt>NumberHits</dt>
-<dd><p>1 if selected, 0 otherwise.</p></dd>
-
-<dt>ExpectedHits</dt>
-<dd><p>Equal to SelectionProbability.</p></dd>
+<dd><p>Equal to N / n for selected units, NA otherwise.</p></dd>
 
 
 </dl></div>
@@ -95,15 +89,14 @@
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Sort by REGION, DIVISION, and Pop_Tot, then take a sample</span></span></span>
-<span class="r-in"><span><span class="va">puma_2023</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">tidytable</span><span class="fu">::</span><span class="fu"><a href="https://markfairbanks.github.io/tidytable/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">Region</span>, <span class="va">Division</span>, <span class="va">Pop_Tot</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">sys</span><span class="op">(</span>n <span class="op">=</span> <span class="fl">50</span>, outall <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Sort by Region, Division, and Pop_Tot, then take a sample</span></span></span>
+<span class="r-in"><span><span class="va">puma_sorted</span> <span class="op">&lt;-</span> <span class="va">puma_2023</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">puma_2023</span><span class="op">$</span><span class="va">Region</span>, <span class="va">puma_2023</span><span class="op">$</span><span class="va">Division</span>, <span class="va">puma_2023</span><span class="op">$</span><span class="va">Pop_Tot</span><span class="op">)</span>, <span class="op">]</span></span></span>
+<span class="r-in"><span><span class="fu">sys</span><span class="op">(</span><span class="va">puma_sorted</span>, n <span class="op">=</span> <span class="fl">50</span>, outall <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Frame size: 2462</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Sample size: 50</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Sampling interval (k): 49.24</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Random start (r): 21.3609863865003</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tidytable: 50 × 27</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 50 × 27</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    GEOID   Name  State Region Division Pop_Tot Pop_Pct_White_NH Pop_Pct_Black_NH</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 2500605 Midd… MA    North… New Eng…  <span style="text-decoration: underline;">113</span>411            54.2             5.23 </span>
@@ -125,14 +118,12 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   Pop_Pct_75plus &lt;dbl&gt;, Pop_Pct_1517 &lt;dbl&gt;, Pop_Pct_1824 &lt;dbl&gt;, …</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Return full dataset with selection indicators</span></span></span>
-<span class="r-in"><span><span class="va">puma_2023</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">tidytable</span><span class="fu">::</span><span class="fu"><a href="https://markfairbanks.github.io/tidytable/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">Region</span>, <span class="va">Division</span>, <span class="va">Pop_Tot</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">sys</span><span class="op">(</span>n <span class="op">=</span> <span class="fl">50</span>, outall <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">sys</span><span class="op">(</span><span class="va">puma_sorted</span>, n <span class="op">=</span> <span class="fl">50</span>, outall <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Frame size: 2462</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Sample size: 50</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Sampling interval (k): 49.24</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Random start (r): 11.6371351429727</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tidytable: 2,462 × 28</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2,462 × 28</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    GEOID   Name  State Region Division Pop_Tot Pop_Pct_White_NH Pop_Pct_Black_NH</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 2500505 Worc… MA    North… New Eng…   <span style="text-decoration: underline;">99</span>893             51.7            9.42 </span>

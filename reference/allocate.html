@@ -158,113 +158,140 @@ where <br>
 <span class="r-in"><span><span class="co"># - SD_ENRTOT: standard deviation of total enrollment per region</span></span></span>
 <span class="r-in"><span><span class="co"># - Filter out rows with missing ENRTOT to ensure accurate variance estimates</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">ipeds_summary</span> <span class="op">&lt;-</span> <span class="va">ipeds</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">tidytable</span><span class="fu">::</span><span class="fu"><a href="https://markfairbanks.github.io/tidytable/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">ENRTOT</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">tidytable</span><span class="fu">::</span><span class="fu"><a href="https://markfairbanks.github.io/tidytable/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">OBEREG</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">tidytable</span><span class="fu">::</span><span class="fu"><a href="https://markfairbanks.github.io/tidytable/reference/summarize.html" class="external-link">summarize</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    N <span class="op">=</span> <span class="fu">tidytable</span><span class="fu">::</span><span class="fu"><a href="https://markfairbanks.github.io/tidytable/reference/n.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>    SD_ENRTOT <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">ENRTOT</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">tidytable</span><span class="fu">::</span><span class="fu"><a href="https://markfairbanks.github.io/tidytable/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">enrolled</span> <span class="op">&lt;-</span> <span class="va">ipeds</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">ipeds</span><span class="op">$</span><span class="va">ENRTOT</span><span class="op">)</span>, <span class="op">]</span></span></span>
+<span class="r-in"><span><span class="va">enrollment</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">enrolled</span><span class="op">$</span><span class="va">ENRTOT</span>, <span class="va">enrolled</span><span class="op">$</span><span class="va">OBEREG</span>, drop <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ipeds_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  OBEREG <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">enrollment</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  N <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lengths.html" class="external-link">lengths</a></span><span class="op">(</span><span class="va">enrollment</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  SD_ENRTOT <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">enrollment</span>, <span class="fu">stats</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Example of proportional allocation</span></span></span>
 <span class="r-in"><span><span class="va">ipeds_summary</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">tidytable</span><span class="fu">::</span><span class="fu"><a href="https://markfairbanks.github.io/tidytable/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    n <span class="op">=</span> <span class="fu">allocate</span><span class="op">(</span><span class="st">"proportional"</span>, N.h <span class="op">=</span> <span class="va">N</span>, n.samp <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fu">allocate</span><span class="op">(</span><span class="st">"proportional"</span>, N.h <span class="op">=</span> <span class="va">N</span>, n.samp <span class="op">=</span> <span class="fl">500</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Sample allocation of 500 using proportional with the relevant inputs:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   N.h = 7, 299, 971, 851, 468, 1467, 633, 216, 870, 132</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Output:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>  rounded = 2, 25, 82, 72, 40, 124, 53, 18, 73, 11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tidytable: 10 × 4</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    OBEREG                                                      N SD_ENRTOT     n</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>                                                   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> U.S. Service schools                                        7     <span style="text-decoration: underline;">1</span>680.     2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> New England (CT, ME, MA, NH, RI, VT)                      299    <span style="text-decoration: underline;">11</span>800.    25</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> Mid East (DE, DC, MD, NJ, NY, PA)                         971     <span style="text-decoration: underline;">5</span>956.    82</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> Great Lakes (IL, IN, MI, OH, WI)                          851     <span style="text-decoration: underline;">7</span>537.    72</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> Plains (IA, KS, MN, MO, NE, ND, SD)                       468     <span style="text-decoration: underline;">5</span>830.    40</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA,…  <span style="text-decoration: underline;">1</span>467     <span style="text-decoration: underline;">7</span>293.   124</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> Southwest (AZ, NM, OK, TX)                                633    <span style="text-decoration: underline;">11</span>149.    53</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> Rocky Mountains (CO, ID, MT, UT, WY)                      216    <span style="text-decoration: underline;">14</span>784.    18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> Far West (AK, CA, HI, NV, OR, WA)                         870     <span style="text-decoration: underline;">7</span>641.    73</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, …   132     <span style="text-decoration: underline;">2</span>981.    11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                OBEREG</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> U.S. Service schools                                                                             U.S. Service schools</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> New England (CT, ME, MA, NH, RI, VT)                                             New England (CT, ME, MA, NH, RI, VT)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mid East (DE, DC, MD, NJ, NY, PA)                                                   Mid East (DE, DC, MD, NJ, NY, PA)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Great Lakes (IL, IN, MI, OH, WI)                                                     Great Lakes (IL, IN, MI, OH, WI)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Plains (IA, KS, MN, MO, NE, ND, SD)                                               Plains (IA, KS, MN, MO, NE, ND, SD)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV) Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Southwest (AZ, NM, OK, TX)                                                                 Southwest (AZ, NM, OK, TX)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Rocky Mountains (CO, ID, MT, UT, WY)                                             Rocky Mountains (CO, ID, MT, UT, WY)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Far West (AK, CA, HI, NV, OR, WA)                                                   Far West (AK, CA, HI, NV, OR, WA)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)   Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                               N SD_ENRTOT   n</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> U.S. Service schools                                          7  1680.114   2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> New England (CT, ME, MA, NH, RI, VT)                        299 11800.299  25</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mid East (DE, DC, MD, NJ, NY, PA)                           971  5956.320  82</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Great Lakes (IL, IN, MI, OH, WI)                            851  7536.599  72</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Plains (IA, KS, MN, MO, NE, ND, SD)                         468  5830.009  40</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV) 1467  7293.449 124</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Southwest (AZ, NM, OK, TX)                                  633 11149.007  53</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Rocky Mountains (CO, ID, MT, UT, WY)                        216 14783.837  18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Far West (AK, CA, HI, NV, OR, WA)                           870  7641.364  73</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)   132  2981.449  11</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Example of power allocation</span></span></span>
 <span class="r-in"><span><span class="va">ipeds_summary</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">tidytable</span><span class="fu">::</span><span class="fu"><a href="https://markfairbanks.github.io/tidytable/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    n <span class="op">=</span> <span class="fu">allocate</span><span class="op">(</span><span class="st">"power"</span>, N.h <span class="op">=</span> <span class="va">N</span>, power <span class="op">=</span> <span class="fl">0.5</span>, n.samp <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fu">allocate</span><span class="op">(</span><span class="st">"power"</span>, N.h <span class="op">=</span> <span class="va">N</span>, power <span class="op">=</span> <span class="fl">0.5</span>, n.samp <span class="op">=</span> <span class="fl">500</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Sample allocation of 500 using power with the relevant inputs:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   N.h = 7, 299, 971, 851, 468, 1467, 633, 216, 870, 132</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   power = 0.5</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Output:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>  rounded = 6, 39, 70, 66, 49, 87, 57, 33, 67, 26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tidytable: 10 × 4</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    OBEREG                                                      N SD_ENRTOT     n</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>                                                   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> U.S. Service schools                                        7     <span style="text-decoration: underline;">1</span>680.     6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> New England (CT, ME, MA, NH, RI, VT)                      299    <span style="text-decoration: underline;">11</span>800.    39</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> Mid East (DE, DC, MD, NJ, NY, PA)                         971     <span style="text-decoration: underline;">5</span>956.    70</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> Great Lakes (IL, IN, MI, OH, WI)                          851     <span style="text-decoration: underline;">7</span>537.    66</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> Plains (IA, KS, MN, MO, NE, ND, SD)                       468     <span style="text-decoration: underline;">5</span>830.    49</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA,…  <span style="text-decoration: underline;">1</span>467     <span style="text-decoration: underline;">7</span>293.    87</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> Southwest (AZ, NM, OK, TX)                                633    <span style="text-decoration: underline;">11</span>149.    57</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> Rocky Mountains (CO, ID, MT, UT, WY)                      216    <span style="text-decoration: underline;">14</span>784.    33</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> Far West (AK, CA, HI, NV, OR, WA)                         870     <span style="text-decoration: underline;">7</span>641.    67</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, …   132     <span style="text-decoration: underline;">2</span>981.    26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                OBEREG</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> U.S. Service schools                                                                             U.S. Service schools</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> New England (CT, ME, MA, NH, RI, VT)                                             New England (CT, ME, MA, NH, RI, VT)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mid East (DE, DC, MD, NJ, NY, PA)                                                   Mid East (DE, DC, MD, NJ, NY, PA)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Great Lakes (IL, IN, MI, OH, WI)                                                     Great Lakes (IL, IN, MI, OH, WI)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Plains (IA, KS, MN, MO, NE, ND, SD)                                               Plains (IA, KS, MN, MO, NE, ND, SD)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV) Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Southwest (AZ, NM, OK, TX)                                                                 Southwest (AZ, NM, OK, TX)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Rocky Mountains (CO, ID, MT, UT, WY)                                             Rocky Mountains (CO, ID, MT, UT, WY)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Far West (AK, CA, HI, NV, OR, WA)                                                   Far West (AK, CA, HI, NV, OR, WA)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)   Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                               N SD_ENRTOT  n</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> U.S. Service schools                                          7  1680.114  6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> New England (CT, ME, MA, NH, RI, VT)                        299 11800.299 39</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mid East (DE, DC, MD, NJ, NY, PA)                           971  5956.320 70</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Great Lakes (IL, IN, MI, OH, WI)                            851  7536.599 66</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Plains (IA, KS, MN, MO, NE, ND, SD)                         468  5830.009 49</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV) 1467  7293.449 87</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Southwest (AZ, NM, OK, TX)                                  633 11149.007 57</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Rocky Mountains (CO, ID, MT, UT, WY)                        216 14783.837 33</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Far West (AK, CA, HI, NV, OR, WA)                           870  7641.364 67</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)   132  2981.449 26</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Example of Neyman allocation</span></span></span>
 <span class="r-in"><span><span class="va">ipeds_summary</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">tidytable</span><span class="fu">::</span><span class="fu"><a href="https://markfairbanks.github.io/tidytable/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    n <span class="op">=</span> <span class="fu">allocate</span><span class="op">(</span><span class="st">"neyman"</span>, N.h <span class="op">=</span> <span class="va">N</span>, n.samp <span class="op">=</span> <span class="fl">500</span>, S.h <span class="op">=</span> <span class="va">SD_ENRTOT</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fu">allocate</span><span class="op">(</span><span class="st">"neyman"</span>, N.h <span class="op">=</span> <span class="va">N</span>, n.samp <span class="op">=</span> <span class="fl">500</span>, S.h <span class="op">=</span> <span class="va">SD_ENRTOT</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Sample allocation of 500 using neyman with the relevant inputs:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   N.h = 7, 299, 971, 851, 468, 1467, 633, 216, 870, 132</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   S.h = 1680.11385668608, 11800.2993217881, 5956.31998862919, 7536.59885863143, 5830.00927558341, 7293.44943657165, 11149.0070418081, 14783.8369003426, 7641.36426053871, 2981.44889034106</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Output:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>  rounded = 2, 38, 62, 69, 29, 115, 76, 34, 71, 4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tidytable: 10 × 4</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    OBEREG                                                      N SD_ENRTOT     n</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>                                                   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> U.S. Service schools                                        7     <span style="text-decoration: underline;">1</span>680.     2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> New England (CT, ME, MA, NH, RI, VT)                      299    <span style="text-decoration: underline;">11</span>800.    38</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> Mid East (DE, DC, MD, NJ, NY, PA)                         971     <span style="text-decoration: underline;">5</span>956.    62</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> Great Lakes (IL, IN, MI, OH, WI)                          851     <span style="text-decoration: underline;">7</span>537.    69</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> Plains (IA, KS, MN, MO, NE, ND, SD)                       468     <span style="text-decoration: underline;">5</span>830.    29</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA,…  <span style="text-decoration: underline;">1</span>467     <span style="text-decoration: underline;">7</span>293.   115</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> Southwest (AZ, NM, OK, TX)                                633    <span style="text-decoration: underline;">11</span>149.    76</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> Rocky Mountains (CO, ID, MT, UT, WY)                      216    <span style="text-decoration: underline;">14</span>784.    34</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> Far West (AK, CA, HI, NV, OR, WA)                         870     <span style="text-decoration: underline;">7</span>641.    71</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, …   132     <span style="text-decoration: underline;">2</span>981.     4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                OBEREG</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> U.S. Service schools                                                                             U.S. Service schools</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> New England (CT, ME, MA, NH, RI, VT)                                             New England (CT, ME, MA, NH, RI, VT)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mid East (DE, DC, MD, NJ, NY, PA)                                                   Mid East (DE, DC, MD, NJ, NY, PA)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Great Lakes (IL, IN, MI, OH, WI)                                                     Great Lakes (IL, IN, MI, OH, WI)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Plains (IA, KS, MN, MO, NE, ND, SD)                                               Plains (IA, KS, MN, MO, NE, ND, SD)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV) Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Southwest (AZ, NM, OK, TX)                                                                 Southwest (AZ, NM, OK, TX)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Rocky Mountains (CO, ID, MT, UT, WY)                                             Rocky Mountains (CO, ID, MT, UT, WY)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Far West (AK, CA, HI, NV, OR, WA)                                                   Far West (AK, CA, HI, NV, OR, WA)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)   Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                               N SD_ENRTOT   n</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> U.S. Service schools                                          7  1680.114   2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> New England (CT, ME, MA, NH, RI, VT)                        299 11800.299  38</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mid East (DE, DC, MD, NJ, NY, PA)                           971  5956.320  62</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Great Lakes (IL, IN, MI, OH, WI)                            851  7536.599  69</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Plains (IA, KS, MN, MO, NE, ND, SD)                         468  5830.009  29</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV) 1467  7293.449 115</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Southwest (AZ, NM, OK, TX)                                  633 11149.007  76</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Rocky Mountains (CO, ID, MT, UT, WY)                        216 14783.837  34</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Far West (AK, CA, HI, NV, OR, WA)                           870  7641.364  71</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)   132  2981.449   4</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Example of Neyman allocation with a lower bound of 5</span></span></span>
 <span class="r-in"><span><span class="va">ipeds_summary</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">tidytable</span><span class="fu">::</span><span class="fu"><a href="https://markfairbanks.github.io/tidytable/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    n <span class="op">=</span> <span class="fu">allocate</span><span class="op">(</span><span class="st">"neyman"</span>, N.h <span class="op">=</span> <span class="va">N</span>, n.samp <span class="op">=</span> <span class="fl">500</span>, S.h <span class="op">=</span> <span class="va">SD_ENRTOT</span>, lbound <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fu">allocate</span><span class="op">(</span><span class="st">"neyman"</span>, N.h <span class="op">=</span> <span class="va">N</span>, n.samp <span class="op">=</span> <span class="fl">500</span>, S.h <span class="op">=</span> <span class="va">SD_ENRTOT</span>, lbound <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Sample allocation of 500 using neyman with the relevant inputs:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   N.h = 7, 299, 971, 851, 468, 1467, 633, 216, 870, 132</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   S.h = 1680.11385668608, 11800.2993217881, 5956.31998862919, 7536.59885863143, 5830.00927558341, 7293.44943657165, 11149.0070418081, 14783.8369003426, 7641.36426053871, 2981.44889034106</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Output:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>  rounded = 5, 38, 61, 68, 29, 114, 75, 34, 71, 5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tidytable: 10 × 4</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    OBEREG                                                      N SD_ENRTOT     n</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>                                                   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> U.S. Service schools                                        7     <span style="text-decoration: underline;">1</span>680.     5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> New England (CT, ME, MA, NH, RI, VT)                      299    <span style="text-decoration: underline;">11</span>800.    38</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> Mid East (DE, DC, MD, NJ, NY, PA)                         971     <span style="text-decoration: underline;">5</span>956.    61</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> Great Lakes (IL, IN, MI, OH, WI)                          851     <span style="text-decoration: underline;">7</span>537.    68</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> Plains (IA, KS, MN, MO, NE, ND, SD)                       468     <span style="text-decoration: underline;">5</span>830.    29</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA,…  <span style="text-decoration: underline;">1</span>467     <span style="text-decoration: underline;">7</span>293.   114</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> Southwest (AZ, NM, OK, TX)                                633    <span style="text-decoration: underline;">11</span>149.    75</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> Rocky Mountains (CO, ID, MT, UT, WY)                      216    <span style="text-decoration: underline;">14</span>784.    34</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> Far West (AK, CA, HI, NV, OR, WA)                         870     <span style="text-decoration: underline;">7</span>641.    71</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, …   132     <span style="text-decoration: underline;">2</span>981.     5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                OBEREG</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> U.S. Service schools                                                                             U.S. Service schools</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> New England (CT, ME, MA, NH, RI, VT)                                             New England (CT, ME, MA, NH, RI, VT)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mid East (DE, DC, MD, NJ, NY, PA)                                                   Mid East (DE, DC, MD, NJ, NY, PA)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Great Lakes (IL, IN, MI, OH, WI)                                                     Great Lakes (IL, IN, MI, OH, WI)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Plains (IA, KS, MN, MO, NE, ND, SD)                                               Plains (IA, KS, MN, MO, NE, ND, SD)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV) Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Southwest (AZ, NM, OK, TX)                                                                 Southwest (AZ, NM, OK, TX)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Rocky Mountains (CO, ID, MT, UT, WY)                                             Rocky Mountains (CO, ID, MT, UT, WY)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Far West (AK, CA, HI, NV, OR, WA)                                                   Far West (AK, CA, HI, NV, OR, WA)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)   Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                               N SD_ENRTOT   n</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> U.S. Service schools                                          7  1680.114   5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> New England (CT, ME, MA, NH, RI, VT)                        299 11800.299  38</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mid East (DE, DC, MD, NJ, NY, PA)                           971  5956.320  61</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Great Lakes (IL, IN, MI, OH, WI)                            851  7536.599  68</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Plains (IA, KS, MN, MO, NE, ND, SD)                         468  5830.009  29</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Southeast (AL, AR, FL, GA, KY, LA, MS, NC, SC, TN, VA, WV) 1467  7293.449 114</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Southwest (AZ, NM, OK, TX)                                  633 11149.007  75</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Rocky Mountains (CO, ID, MT, UT, WY)                        216 14783.837  34</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Far West (AK, CA, HI, NV, OR, WA)                           870  7641.364  71</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)   132  2981.449   5</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

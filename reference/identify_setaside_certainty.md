@@ -73,7 +73,8 @@ A list with two elements:
 
 - frame:
 
-  A `data.table` with the original columns plus three new columns (names
+  The frame, in the same class as the input (`data.frame`, `tibble`, or
+  `data.table`), with the original columns plus three new columns (names
   shown are the defaults):
 
   Certainty
@@ -99,14 +100,14 @@ A list with two elements:
 
 - n:
 
-  A sample size table with columns `strata_var` and `sample_size`.
-  Non-certainty strata have their sample size reduced by the number of
-  certainty units set aside from them, and the certainty stratum's
-  sample size is the number of certainty units. Strata with no units
-  left are dropped, and the certainty stratum is included only if there
-  are certainty units. If the new strata variable is a factor, this
-  column is a factor with the same levels, and the rows are in level
-  order.
+  A sample size table, in the same class as `frame`, with columns
+  `strata_var` and `sample_size`. Non-certainty strata have their sample
+  size reduced by the number of certainty units set aside from them, and
+  the certainty stratum's sample size is the number of certainty units.
+  Strata with no units left are dropped, and the certainty stratum is
+  included only if there are certainty units. If the new strata variable
+  is a factor, this column is a factor with the same levels, and the
+  rows are in level order.
 
 ## Details
 
@@ -141,7 +142,7 @@ setaside <- identify_setaside_certainty(
 #> Stratum: West
 #> --Certainty units set aside: 13; remaining sample size: 37
 setaside$n
-#> # A tidytable: 5 × 2
+#> # A tibble: 5 × 2
 #>   CertaintyStratum sample_size
 #>   <fct>                  <dbl>
 #> 1 Certainty                 28

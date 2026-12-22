@@ -47,7 +47,7 @@ includes the sort group variables created for sorting
 # Sort counties by Region, then Division, in a serpentine pattern
 county_2023 |>
   serp_sort("Region", "Division")
-#> # A tidytable: 3,144 × 25
+#> # A tibble: 3,144 × 25
 #>    GEOID Name    State Region Division Pop_Tot Pop_Pct_White_NH Pop_Pct_Black_NH
 #>    <chr> <chr>   <chr> <fct>  <fct>      <dbl>            <dbl>            <dbl>
 #>  1 09110 Capito… CT    North… New Eng…  969029             60.9            11.5 
@@ -71,7 +71,7 @@ county_2023 |>
 # Keep the intermediate sort-group columns (sortSerp1, sortSerp2)
 county_2023 |>
   serp_sort("Region", "Division", sortID = TRUE)
-#> # A tidytable: 3,144 × 27
+#> # A tibble: 3,144 × 27
 #>    GEOID Name    State Region Division Pop_Tot Pop_Pct_White_NH Pop_Pct_Black_NH
 #>    <chr> <chr>   <chr> <fct>  <fct>      <dbl>            <dbl>            <dbl>
 #>  1 09110 Capito… CT    North… New Eng…  969029             60.9            11.5 
