@@ -5,7 +5,8 @@
 #'
 #' @param frame A data frame, data.table, or tibble from which to draw the sample. No default.
 #'
-#' @param method The desired sampling method. Valid options are "srs", "sys_eq", "sys_pps", and "chromy_pps". No default.
+#' @param method The desired sampling method. Valid options are "srs", "sys_eq", "sys_pps", and "chromy_pps". "sys" is also
+#'               accepted as another name for "sys_eq", and "seq_pps" (sequential PPS) for "chromy_pps". No default.
 #'
 #' @param n The sample size to draw from the frame. If strata is NULL, must be a positive integer. If strata is not NULL, must be a
 #' data.frame, tibble, or data.table with columns for each stratification variable as the same type and variable names as the frame
@@ -112,8 +113,14 @@ select_sample <- function(frame, method, n, outall = FALSE, strata = NULL, mos =
   checkmate::assert_data_frame(frame, min.rows = 1, min.cols = 1)
 
   stop_if_invalid(
-    checkmate::check_choice(method, c("srs", "sys_eq", "sys_pps", "chromy_pps")),
-    "The sampling method must be one of 'srs', 'sys_eq', 'sys_pps', or 'chromy_pps'."
+    checkmate::check_choice(method, c("srs", "sys_eq", "sys", "sys_pps", "chromy_pps", "seq_pps")),
+    "The sampling method must be one of 'srs', 'sys_eq' (or 'sys'), 'sys_pps', or 'chromy_pps' (or 'seq_pps')."
+  )
+  # Use one name for each method from here on
+  method <- switch(method,
+    sys = "sys_eq",
+    seq_pps = "chromy_pps",
+    method
   )
 
   stop_if_invalid(

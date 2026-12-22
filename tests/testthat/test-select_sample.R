@@ -126,7 +126,7 @@ test_that("n on frame does not cause issue - sys", {
   set.seed(12345)
   samp1 <- county_2023_slim_n |>
     select_sample(
-      "sys_eq",
+      "sys",
       n = sampsizes,
       strata = "Region",
       outall = TRUE
@@ -135,7 +135,7 @@ test_that("n on frame does not cause issue - sys", {
   samp2 <- county_2023_slim_n |>
     tidytable::select(-n) |>
     select_sample(
-      "sys_eq",
+      "sys",
       n = sampsizes,
       strata = "Region",
       outall = TRUE
@@ -271,10 +271,26 @@ test_that("select_sample checks n against the number of units before sampling", 
   expect_no_error(quiet(frame, "chromy_pps", n = sizes, strata = "reg", mos = "mos"))
 })
 
-test_that("select_sample accepts only the documented method names", {
-  frame <- data.frame(id = 1:4, mos = c(3, 1, 4, 2))
-  expect_error(select_sample(frame, "sys", n = 2), "sampling method must be one of.*but is 'sys'")
-  expect_error(select_sample(frame, "seq_pps", n = 2, mos = "mos"), "sampling method must be one of.*but is 'seq_pps'")
+test_that("select_sample accepts 'sys' and 'seq_pps' as other names for 'sys_eq' and 'chromy_pps'", {
+  frame <- data.frame(id = 1:20, mos = 1:20)
+  quiet <- function(...) suppressMessages(select_sample(...))
+
+  set.seed(42)
+  samp_sys_eq <- quiet(frame, "sys_eq", n = 5)
+  set.seed(42)
+  samp_sys <- quiet(frame, "sys", n = 5)
+  expect_equal(samp_sys, samp_sys_eq)
+
+  set.seed(42)
+  samp_chromy <- quiet(frame, "chromy_pps", n = 5, mos = "mos")
+  set.seed(42)
+  samp_seq <- quiet(frame, "seq_pps", n = 5, mos = "mos")
+  expect_equal(samp_seq, samp_chromy)
+
+  # The other names follow the same rules as the main names
+  expect_error(quiet(frame, "sys", n = 5, mos = "mos"), "Since mos is not NULL")
+  expect_error(quiet(frame, "seq_pps", n = 5), "Since mos is NULL")
+  expect_error(quiet(frame, "pps", n = 5), "'sys_eq' \\(or 'sys'\\).*'chromy_pps' \\(or 'seq_pps'\\)")
 })
 
 test_that("select_sample reports mistakes in how arguments go together first", {

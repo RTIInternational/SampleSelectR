@@ -18,7 +18,8 @@ select_sample(
 \arguments{
 \item{frame}{A data frame, data.table, or tibble from which to draw the sample. No default.}
 
-\item{method}{The desired sampling method. Valid options are "srs", "sys_eq", "sys_pps", and "chromy_pps". No default.}
+\item{method}{The desired sampling method. Valid options are "srs", "sys_eq", "sys_pps", and "chromy_pps". "sys" is also
+accepted as another name for "sys_eq", and "seq_pps" (sequential PPS) for "chromy_pps". No default.}
 
 \item{n}{The sample size to draw from the frame. If strata is NULL, must be a positive integer. If strata is not NULL, must be a
 data.frame, tibble, or data.table with columns for each stratification variable as the same type and variable names as the frame
