@@ -53,13 +53,12 @@ sys_pps <- function(frame, n, mos, outall = FALSE, curstrat = NULL) {
   selected <- numberHits > 0
 
   out$SelectionIndicator <- selected
-  out$SamplingWeight <- ifelse(selected, expectedHits^-1, NA_real_)
+  out$SamplingWeight <- weight_if_selected(selected, expectedHits^-1)
   out$NumberHits <- numberHits
   out$ExpectedHits <- expectedHits
 
   if (!outall) {
-    out <- out[selected, , drop = FALSE]
-    out$SelectionIndicator <- NULL
+    out <- keep_selected(out, selected)
   }
 
   # Output to screen

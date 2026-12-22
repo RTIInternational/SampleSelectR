@@ -317,3 +317,19 @@ strata_text <- function(df, sep = "=") {
   parts <- lapply(names(df), function(v) paste(v, df[[v]], sep = sep))
   do.call(paste, c(parts, sep = ", "))
 }
+
+# Sampling weight for selected units and NA for the rest. Faster than ifelse()
+# on large frames. weight is one value or one value per unit.
+weight_if_selected <- function(selected, weight) {
+  w <- rep(NA_real_, length(selected))
+  w[selected] <- if (length(weight) == 1L) weight else weight[selected]
+  w
+}
+
+# Keep only the selected rows and drop the SelectionIndicator column. Indexing
+# by position (which()) is much faster than by a logical vector on large frames.
+keep_selected <- function(out, selected) {
+  out <- out[which(selected), , drop = FALSE]
+  out$SelectionIndicator <- NULL
+  out
+}

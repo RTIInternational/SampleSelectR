@@ -37,11 +37,12 @@ srs <- function(frame, n, outall = FALSE, curstrat = NULL) {
 
   # Take the SRS and create sampling-related columns
   selectedVector <- sample(x = N, size = n, replace = FALSE)
-  selected <- seq_len(N) %in% selectedVector
+  selected <- logical(N)
+  selected[selectedVector] <- TRUE
 
   out <- as_plain_df(frame)
   out$SelectionProbability <- n / N
-  out$SamplingWeight <- ifelse(selected, N / n, NA_real_)
+  out$SamplingWeight <- weight_if_selected(selected, N / n)
   out$SelectionIndicator <- selected
 
   # Output to screen
@@ -49,8 +50,7 @@ srs <- function(frame, n, outall = FALSE, curstrat = NULL) {
 
   # Return only the sample or the frame with selection indicator based on value of outall
   if (!outall) {
-    out <- out[selected, , drop = FALSE]
-    out$SelectionIndicator <- NULL
+    out <- keep_selected(out, selected)
   }
   restore_class(out, frame)
 }

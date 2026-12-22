@@ -50,20 +50,20 @@ sys <- function(frame, n, curstrat = NULL, outall = FALSE) {
   selectedVector <- selectedVector[selectedVector <= N]
 
   # Create variables
-  selected <- seq_len(N) %in% selectedVector
+  selected <- logical(N)
+  selected[selectedVector] <- TRUE
 
   out <- as_plain_df(frame)
   out$SelectionIndicator <- selected
   out$SelectionProbability <- n / N
-  out$SamplingWeight <- ifelse(selected, N / n, NA_real_)
+  out$SamplingWeight <- weight_if_selected(selected, N / n)
 
   # Output to screen
   Sampling_Output(n, N, k = k, r = r, curstrat = curstrat)
 
   # Return only the sample or the frame with selection indicator based on value of outall
   if (!outall) {
-    out <- out[selected, , drop = FALSE]
-    out$SelectionIndicator <- NULL
+    out <- keep_selected(out, selected)
   }
   restore_class(out, frame)
 }
