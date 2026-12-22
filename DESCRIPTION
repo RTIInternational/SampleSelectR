@@ -27,7 +27,7 @@ Depends:
 Imports: 
     checkmate,
     data.table,
-    rlang,
+    rlang (>= 1.0.0),
     stats,
     tidytable,
     utils

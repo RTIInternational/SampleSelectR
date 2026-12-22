@@ -136,7 +136,7 @@ test_that("Power - allocate throws error/warning when invalid inputs are provide
     regexp = 'argument "N\\.h" is missing, with no default'
   )
   expect_error(allocate("power", N.h = c(10, 20, 30)),
-    regexp = '1: The n\\.samp parameter must be specified for allocation=="power"\n2: The power parameter must be specified for allocation=="power"'
+    regexp = 'The n\\.samp parameter must be specified for allocation=="power".*\n.*The power parameter must be specified for allocation=="power"'
   )
   expect_error(allocate("power", N.h = c(10, 20, 30), n.samp = 90),
     regexp = 'The power parameter must be specified for allocation=="power"'
@@ -235,7 +235,7 @@ test_that("Neyman - allocate throws error/warning when invalid inputs are provid
     regexp = 'argument "N\\.h" is missing, with no default'
   )
   expect_error(allocate("neyman", N.h = c(10, 20, 30)),
-    regexp = '1: The n\\.samp parameter must be specified for allocation=="neyman"\n2: The S\\.h parameter must be specified for allocation=="neyman"'
+    regexp = 'The n\\.samp parameter must be specified for allocation=="neyman".*\n.*The S\\.h parameter must be specified for allocation=="neyman"'
   )
   expect_error(allocate("neyman", N.h = c(10, 20, 30), n.samp = 90),
     regexp = 'The S\\.h parameter must be specified for allocation=="neyman"'
@@ -338,10 +338,10 @@ test_that("Optimal (cost) - allocate throws error/warning when invalid inputs ar
     regexp = 'argument "N\\.h" is missing, with no default'
   )
   expect_error(allocate("optimal", N.h = c(10, 20, 30)),
-    regexp = '1: The S\\.h parameter must be specified for allocation=="optimal"\n2: The c\\.h parameter must be specified for allocation=="optimal"\n3: Exactly one of the cost and variance parameters should be supplied for allocation=="optimal"'
+    regexp = 'The S\\.h parameter must be specified for allocation=="optimal".*\n.*The c\\.h parameter must be specified for allocation=="optimal".*\n.*Exactly one of the cost and variance parameters should be supplied for allocation=="optimal"'
   )
   expect_error(allocate("optimal", N.h = c(10, 20, 30), c.h = c(3, 2, 1)),
-    regexp = '1: The S\\.h parameter must be specified for allocation=="optimal"\n2: Exactly one of the cost and variance parameters should be supplied for allocation=="optimal"'
+    regexp = 'The S\\.h parameter must be specified for allocation=="optimal".*\n.*Exactly one of the cost and variance parameters should be supplied for allocation=="optimal"'
   )
   expect_error(allocate("optimal", N.h = c(10, 20, 30), c.h = c(3, 2, 1), S.h = c(0.5, 1, 1.5)),
     regexp = 'Exactly one of the cost and variance parameters should be supplied for allocation=="optimal"'
@@ -418,10 +418,10 @@ test_that("Optimal (variance) - allocate throws error/warning when invalid input
     regexp = 'argument "N\\.h" is missing, with no default'
   )
   expect_error(allocate("optimal", N.h = c(10, 20, 30)),
-    regexp = '1: The S\\.h parameter must be specified for allocation=="optimal"\n2: The c\\.h parameter must be specified for allocation=="optimal"\n3: Exactly one of the cost and variance parameters should be supplied for allocation=="optimal"'
+    regexp = 'The S\\.h parameter must be specified for allocation=="optimal".*\n.*The c\\.h parameter must be specified for allocation=="optimal".*\n.*Exactly one of the cost and variance parameters should be supplied for allocation=="optimal"'
   )
   expect_error(allocate("optimal", N.h = c(10, 20, 30), c.h = c(3, 2, 1)),
-    regexp = '1: The S\\.h parameter must be specified for allocation=="optimal"\n2: Exactly one of the cost and variance parameters should be supplied for allocation=="optimal"'
+    regexp = 'The S\\.h parameter must be specified for allocation=="optimal".*\n.*Exactly one of the cost and variance parameters should be supplied for allocation=="optimal"'
   )
   expect_error(allocate("optimal", N.h = c(10, 20, 30), c.h = c(3, 2, 1), S.h = c(0.5, 1, 1.5)),
     regexp = 'Exactly one of the cost and variance parameters should be supplied for allocation=="optimal"'
@@ -573,15 +573,15 @@ test_that("lbound == N.h in one stratum is handled", {
 test_that("Irrelevant parameters trigger warnings", {
   expect_warning(
     allocate("proportional", N.h = c(10, 20), n.samp = 5, S.h = c(1, 2)),
-    regexp = "S\\.h parameter should be NULL"
+    regexp = "S\\.h parameter is not used for allocation=.* and was ignored"
   )
   expect_warning(
     allocate("neyman", N.h = c(10, 20), n.samp = 5, S.h = c(1, 2), power = 0.5),
-    regexp = "power parameter should be NULL"
+    regexp = "power parameter is not used for allocation=.* and was ignored"
   )
   expect_warning(
     allocate("proportional", N.h = c(10, 20), n.samp = 5, cost = 100),
-    regexp = "cost parameter should be NULL"
+    regexp = "cost parameter is not used for allocation=.* and was ignored"
   )
 })
 
@@ -629,6 +629,14 @@ test_that("Missing values in inputs give a clear error", {
 test_that("Several invalid arguments are all reported", {
   expect_error(
     allocate("neyman", N.h = c(10, 20, 30), n.samp = 0, S.h = c(1, -1, 1)),
-    "1: The n\\.samp parameter.*\n2: The S\\.h parameter"
+    "The n\\.samp parameter.*.*\n.*The S\\.h parameter"
   )
+})
+
+test_that("allocate errors name allocate() and lead with the allocation", {
+  err <- expect_error(
+    allocate("neyman", N.h = c(10, 20, 30), n.samp = 90, S.h = c(1, 1, 1)),
+    'Cannot compute allocation="neyman" with these inputs:.*sum\\(N\\.h\\) is less than n\\.samp \\(60 < 90\\)'
+  )
+  expect_equal(rlang::call_name(conditionCall(err)), "allocate")
 })

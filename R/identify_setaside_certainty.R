@@ -110,14 +110,14 @@ identify_setaside_certainty <- function(frame, n, mos, strata = NULL, threshold 
   }
   new_vars <- c(flag_var, mos_var, strata_var)
   if (anyDuplicated(new_vars)) {
-    stop("`flag_var`, `mos_var`, and `strata_var` must all be different.")
+    rlang::abort("`flag_var`, `mos_var`, and `strata_var` must all be different.")
   }
   if (any(new_vars %in% names(frame))) {
-    stop(
+    rlang::abort(paste0(
       "The frame already has a column named ",
       paste0("'", intersect(new_vars, names(frame)), "'", collapse = ", "),
       ". Rename or remove it, or choose other names with `flag_var`, `mos_var`, or `strata_var`."
-    )
+    ))
   }
 
   if (is.null(strata)) {
@@ -145,13 +145,25 @@ identify_setaside_certainty <- function(frame, n, mos, strata = NULL, threshold 
     # e.g. "A_B" + "C" and "A" + "B_C" both give "A_B_C"
     if (anyDuplicated(n_label) ||
       nrow(unique(frame_vals)) != length(unique(stratum_label))) {
-      stop(
+      rlang::abort(paste0(
         "Joining the strata values with \"_\" gives the same label for different strata. ",
         "Combine the strata into one variable before calling this function."
-      )
+      ))
     }
     if (!setequal(unique(stratum_label), n_label)) {
-      stop("The strata on the frame and on the sample size table, n, must match exactly.")
+      mismatches <- c()
+      not_n <- setdiff(unique(stratum_label), n_label)
+      not_frame <- setdiff(n_label, stratum_label)
+      if (length(not_n) > 0) {
+        mismatches <- c(mismatches, x = paste0("On the frame but not in n: ", paste(not_n, collapse = ", ")))
+      }
+      if (length(not_frame) > 0) {
+        mismatches <- c(mismatches, x = paste0("In n but not on the frame: ", paste(not_frame, collapse = ", ")))
+      }
+      rlang::abort(c(
+        "The strata on the frame and on the sample size table, n, must match exactly.",
+        mismatches
+      ))
     }
     n_by_label <- stats::setNames(ss, n_label)
   }
@@ -173,10 +185,10 @@ identify_setaside_certainty <- function(frame, n, mos, strata = NULL, threshold 
   }
 
   if (certainty_label %in% c(names(n_by_label), strata_levels)) {
-    stop(
+    rlang::abort(paste0(
       "A stratum is labeled '", certainty_label, "', which is the label for certainty units. ",
       "Choose another label with `certainty_label`."
-    )
+    ))
   }
 
   #### Iteratively set aside certainty units within each stratum ####
@@ -186,10 +198,10 @@ identify_setaside_certainty <- function(frame, n, mos, strata = NULL, threshold 
     rows <- which(stratum_label == lab)
     nh <- n_by_label[[lab]]
     if (nh > length(rows)) {
-      stop(
+      rlang::abort(paste0(
         "Sample size (", nh, ") is greater than the number of units (", length(rows),
         ") in stratum ", lab, "."
-      )
+      ))
     }
     cert_h <- find_certainty(frame[[mos]][rows], nh, threshold, lab)
     certainty[rows] <- cert_h
@@ -239,9 +251,20 @@ identify_setaside_certainty <- function(frame, n, mos, strata = NULL, threshold 
 #' @param n Sample size for the stratum.
 #' @param threshold Expected hits at or above which a unit is a certainty unit.
 #' @param label Stratum label, used in error messages.
+#' @param call The call to name in the error; defaults to the calling
+#'   function, `identify_setaside_certainty()`.
 #' @return Logical vector, TRUE for certainty units.
 #' @noRd
-find_certainty <- function(mos, n, threshold, label) {
+find_certainty <- function(mos, n, threshold, label, call = rlang::caller_env()) {
+  too_many <- function(certainty) {
+    rlang::abort(
+      paste0(
+        "In stratum ", label, ", ", sum(certainty), " certainty units were set aside ",
+        "but the sample size is ", n, ". Use a larger `threshold` or sample size."
+      ),
+      call = call
+    )
+  }
   certainty <- rep(FALSE, length(mos))
   repeat {
     n_left <- n - sum(certainty)
@@ -249,10 +272,7 @@ find_certainty <- function(mos, n, threshold, label) {
       break
     }
     if (n_left <= 0) {
-      stop(
-        "In stratum ", label, ", ", sum(certainty), " certainty units were set aside ",
-        "but the sample size is ", n, ". Use a larger `threshold` or sample size."
-      )
+      too_many(certainty)
     }
     exphits <- n_left * mos / sum(mos[!certainty])
     new_cert <- !certainty & exphits >= threshold
@@ -262,10 +282,7 @@ find_certainty <- function(mos, n, threshold, label) {
     certainty <- certainty | new_cert
   }
   if (sum(certainty) > n) {
-    stop(
-      "In stratum ", label, ", ", sum(certainty), " certainty units were set aside ",
-      "but the sample size is ", n, ". Use a larger `threshold` or sample size."
-    )
+    too_many(certainty)
   }
   certainty
 }

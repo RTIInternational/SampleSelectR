@@ -126,7 +126,7 @@ test_that("n on frame does not cause issue - sys", {
   set.seed(12345)
   samp1 <- county_2023_slim_n |>
     select_sample(
-      "sys",
+      "sys_eq",
       n = sampsizes,
       strata = "Region",
       outall = TRUE
@@ -135,7 +135,7 @@ test_that("n on frame does not cause issue - sys", {
   samp2 <- county_2023_slim_n |>
     tidytable::select(-n) |>
     select_sample(
-      "sys",
+      "sys_eq",
       n = sampsizes,
       strata = "Region",
       outall = TRUE
@@ -269,4 +269,38 @@ test_that("select_sample checks n against the number of units before sampling", 
   set.seed(1)
   expect_no_error(quiet(frame, "chromy_pps", n = 6, mos = "mos"))
   expect_no_error(quiet(frame, "chromy_pps", n = sizes, strata = "reg", mos = "mos"))
+})
+
+test_that("select_sample accepts only the documented method names", {
+  frame <- data.frame(id = 1:4, mos = c(3, 1, 4, 2))
+  expect_error(select_sample(frame, "sys", n = 2), "sampling method must be one of.*but is 'sys'")
+  expect_error(select_sample(frame, "seq_pps", n = 2, mos = "mos"), "sampling method must be one of.*but is 'seq_pps'")
+})
+
+test_that("select_sample reports mistakes in how arguments go together first", {
+  frame <- data.frame(id = 1:4, reg = c("A", "A", "B", "B"), mos = c(3, 1, 4, 2))
+  bad_sizes <- data.frame(reg = c("A", "B"))
+  quiet <- function(...) suppressMessages(select_sample(...))
+
+  # mos with SRS is reported before the problem with the sample size table
+  expect_error(quiet(frame, "srs", n = bad_sizes, strata = "reg", mos = "mos"), "Since mos is not NULL")
+  # sort_vars with SRS is reported before the missing sort variable
+  expect_error(quiet(frame, "srs", n = 2, sort_vars = "nope", sort_method = "nest"), "cannot be 'srs'")
+  # sort_method without sort_vars is reported before n
+  expect_error(quiet(frame, "sys_eq", n = -1, sort_method = "nest"), "sort_vars must also not be NULL")
+})
+
+test_that("select_sample lists the strata that do not match", {
+  frame <- data.frame(id = 1:4, reg = c("A", "A", "B", "B"))
+  quiet <- function(...) suppressMessages(select_sample(...))
+
+  err <- expect_error(
+    quiet(frame, "srs", n = data.frame(reg = c("A", "C"), sample_size = 1), strata = "reg"),
+    "must match exactly.*On the frame but not in n: reg=B.*In n but not on the frame: reg=C"
+  )
+  expect_equal(rlang::call_name(conditionCall(err)), "select_sample")
+  expect_error(
+    quiet(transform(frame, reg = factor(reg)), "srs", n = data.frame(reg = c("A", "B"), sample_size = 1), strata = "reg"),
+    "same type.*reg is factor on the frame but character in n"
+  )
 })

@@ -84,13 +84,23 @@ chromy_pps <- function(frame, n, mos, outall = FALSE, curstrat = NULL) {
 #' Washington, DC: American Statistical Association.
 #' \url{http://www.asasrms.org/Proceedings/papers/1979_081.pdf}
 chromy_inner <- function(exphits) {
-  checkmate::assert_numeric(exphits, lower = 0, any.missing = FALSE)
+  # exphits is computed by chromy_pps() from validated inputs, so these checks
+  # failing means a bug, not a user error
+  exphits_ok <- checkmate::check_numeric(exphits, lower = 0, any.missing = FALSE)
+  if (!isTRUE(exphits_ok)) {
+    rlang::abort(
+      c("The expected hits (exphits) must be non-negative numbers.", x = exphits_ok),
+      .internal = TRUE
+    )
+  }
   # The sum of exphits is the sample size, so it must be a whole number
   if (!checkmate::test_int(sum(exphits))) {
-    stop(
-      "The expected hits (exphits) must add up to a whole number, the sample size, ",
-      "but they add up to ", format(sum(exphits), digits = 10), ".",
-      call. = FALSE
+    rlang::abort(
+      paste0(
+        "The expected hits (exphits) must add up to a whole number, the sample size, ",
+        "but they add up to ", format(sum(exphits), digits = 10), "."
+      ),
+      .internal = TRUE
     )
   }
 
@@ -181,7 +191,7 @@ chromy_inner <- function(exphits) {
     } else if (PriorSum == (Iprev + 1)) {
       colsel <- 2
     } else {
-      stop("Condition doesn't make sense (col)")
+      rlang::abort("Chromy selection reached an impossible column state (running total of hits does not match the expected bounds).", .internal = TRUE)
     }
 
     if (Fcur > Fprev & Fcur > 0) { # F(i)>F(i-1)>0
@@ -191,7 +201,7 @@ chromy_inner <- function(exphits) {
     } else if (Fcur == 0) { # F(i) = 0
       rowsel <- 1
     } else {
-      stop("Condition doesn't make sense (row)")
+      rlang::abort("Chromy selection reached an impossible row state (fractional parts of cumulative expected hits are inconsistent).", .internal = TRUE)
     }
 
     hits[idx] <- calc_hits(I[idx], r[idx], compvars[rowsel, colsel], PriorSum)
