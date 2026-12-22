@@ -21,17 +21,15 @@
 #' # LA county will be selected two or three times based on expected hits
 #' # Cook, Harris, and Maricopa will be selected one or two times based on expected hits
 #'
-#' county_2023 |>
-#'   tidytable::select(GEOID, Name, Pop_Tot) |>
-#'   chromy_pps(n = 75, mos = "Pop_Tot") |>
-#'   tidytable::arrange(desc(ExpectedHits))
+#' counties <- county_2023[c("GEOID", "Name", "Pop_Tot")]
 #'
-#' county_2023 |>
-#'   tidytable::select(GEOID, Name, Pop_Tot) |>
-#'   chromy_pps(n = 75, mos = "Pop_Tot", outall = TRUE) |>
-#'   tidytable::arrange(desc(ExpectedHits))
+#' samp <- chromy_pps(counties, n = 75, mos = "Pop_Tot")
+#' samp[order(samp$ExpectedHits, decreasing = TRUE), ]
 #'
-#' @return Returns an object of type tidytable that contains
+#' samp_all <- chromy_pps(counties, n = 75, mos = "Pop_Tot", outall = TRUE)
+#' samp_all[order(samp_all$ExpectedHits, decreasing = TRUE), ]
+#'
+#' @return Returns an object of the same class as `frame` (`data.frame`, `tibble`, or `data.table`) that contains
 #' the weight, expected hits (selection probability for nonreplacement designs), and
 #' number of hits plus all original variables.
 #' Include a SelectionIndicator variable if outall=TRUE
@@ -48,29 +46,21 @@ chromy_pps <- function(frame, n, mos, outall = FALSE, curstrat = NULL) {
   check_string_mos(mos, frame)
 
   N <- nrow(frame)
-  exphits <- n * frame[[mos]] / sum(frame[[mos]])
+  out <- as_plain_df(frame)
+  exphits <- n * out[[mos]] / sum(out[[mos]])
 
-  frame_hits <-
-    frame |>
-    tidytable::mutate(
-      ExpectedHits = .env$exphits,
-      NumberHits = chromy_inner(.env$exphits),
-      SelectionIndicator = .data$NumberHits > 0,
-      SamplingWeight = ifelse(.data$SelectionIndicator, 1 / .data$ExpectedHits, NA),
-    )
+  out$ExpectedHits <- exphits
+  out$NumberHits <- chromy_inner(exphits)
+  out$SelectionIndicator <- out$NumberHits > 0
+  out$SamplingWeight <- weight_if_selected(out$SelectionIndicator, 1 / out$ExpectedHits)
 
   # Output to screen
   Sampling_Output(n, N, curstrat = curstrat)
 
-  if (outall) {
-    return(frame_hits)
-  } else {
-    sample_out <- frame_hits |>
-      tidytable::filter(.data$SelectionIndicator) |>
-      tidytable::select(-tidytable::all_of("SelectionIndicator"))
-
-    return(sample_out)
+  if (!outall) {
+    out <- keep_selected(out, out$SelectionIndicator)
   }
+  restore_class(out, frame)
 }
 
 #' Select a sequential PPS sample given expected number of hits
@@ -130,46 +120,21 @@ chromy_inner <- function(exphits) {
   # Use Table 1 if any exphits > 1 (PMR) - minimum replacement
   # Use Table 2 if all exphits < 1 (PNR) - non replacement
 
-  tabuse <- ifelse(any(exphits > 1), 1, 2)
-
-  if (tabuse == 1) {
-    create_compvars <- function(Fcur, Fprev) {
-      # Creates the conditional probabilities in Table 1
-      matrix(
-        c(
-          0, 0,
-          (Fcur - Fprev) / (1 - Fprev), 1,
-          0, Fcur / Fprev
-        ),
-        nrow = 3, byrow = TRUE
-      )
-    }
-    calc_hits <- function(Iidx, ridx, condprob, PriorSum) {
-      # Calculates the hits in Table 1
-      NewSum <- ifelse(ridx < condprob, Iidx + 1, Iidx)
-
-      # Update the hit object
-      hitsidx <- NewSum - PriorSum
-
-      return(hitsidx)
-    }
-  } else {
-    create_compvars <- function(Fcur, Fprev) {
-      # Creates the conditional probabilities in Table 1
-      matrix(
-        c(
-          1, 0,
-          (Fcur - Fprev) / (1 - Fprev), 0,
-          1, Fcur / Fprev
-        ),
-        nrow = 3, byrow = TRUE
-      )
-    }
-    calc_hits <- function(Iidx, ridx, condprob, PriorSum) {
-      # Calculates the hits in Table 2
-      ifelse(ridx < condprob, 1, 0)
-    }
-  }
+  # The conditional probabilities of Tables 1 and 2, by row (rowsel) and
+  # column (colsel):
+  #
+  #   rowsel                 Table 1 (PMR)                   Table 2 (PNR)
+  #                          colsel 1          colsel 2      colsel 1          colsel 2
+  #   1: F(i) = 0            0                 0             1                 0
+  #   2: F(i) > F(i-1)       (F(i)-F(i-1))/    1             (F(i)-F(i-1))/    0
+  #                          (1-F(i-1))                      (1-F(i-1))
+  #   3: F(i-1) >= F(i) > 0  0                 F(i)/F(i-1)   1                 F(i)/F(i-1)
+  #
+  # The loop computes only the entry it needs. A unit is hit when its uniform
+  # random number is below that probability. In Table 1 the hits are the new
+  # running total (I(i), or I(i) + 1 if hit) minus the prior total; in Table 2
+  # they are 1 if hit and 0 otherwise.
+  pmr <- any(exphits > 1)
 
   PriorSum <- 0
 
@@ -183,8 +148,6 @@ chromy_inner <- function(exphits) {
     }
 
     Fcur <- F[idx]
-
-    compvars <- create_compvars(Fcur, Fprev)
 
     if (PriorSum == Iprev) {
       colsel <- 1
@@ -204,7 +167,16 @@ chromy_inner <- function(exphits) {
       rlang::abort("Chromy selection reached an impossible row state (fractional parts of cumulative expected hits are inconsistent).", .internal = TRUE)
     }
 
-    hits[idx] <- calc_hits(I[idx], r[idx], compvars[rowsel, colsel], PriorSum)
+    condprob <- if (rowsel == 1) {
+      if (colsel == 1 && !pmr) 1 else 0
+    } else if (rowsel == 2) {
+      if (colsel == 1) (Fcur - Fprev) / (1 - Fprev) else if (pmr) 1 else 0
+    } else {
+      if (colsel == 2) Fcur / Fprev else if (pmr) 0 else 1
+    }
+
+    hit <- r[idx] < condprob
+    hits[idx] <- if (pmr) I[idx] + hit - PriorSum else as.numeric(hit)
     PriorSum <- PriorSum + hits[idx]
 
     if (PriorSum == I[N]) {

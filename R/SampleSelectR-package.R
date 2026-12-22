@@ -2,17 +2,9 @@
 "_PACKAGE"
 
 ## usethis namespace: start
-#' @importFrom data.table .BY
-#' @importFrom data.table .EACHI
-#' @importFrom data.table .GRP
-#' @importFrom data.table .I
-#' @importFrom data.table .N
-#' @importFrom data.table .NGRP
-#' @importFrom data.table .SD
-#' @importFrom data.table :=
-#' @importFrom data.table data.table
-#' @importFrom rlang .data
-#' @importFrom rlang .env
 #' @importFrom stats runif
+#' @importFrom tibble as_tibble
 ## usethis namespace: end
+# Importing from tibble also loads it with the package, so the example
+# datasets and tibble results print compactly (first rows only).
 NULL

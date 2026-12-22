@@ -79,38 +79,29 @@
 #' # - SD_ENRTOT: standard deviation of total enrollment per region
 #' # - Filter out rows with missing ENRTOT to ensure accurate variance estimates
 #'
-#' ipeds_summary <- ipeds |>
-#'   tidytable::filter(!is.na(ENRTOT)) |>
-#'   tidytable::group_by(OBEREG) |>
-#'   tidytable::summarize(
-#'     N = tidytable::n(),
-#'     SD_ENRTOT = stats::sd(ENRTOT)
-#'   ) |>
-#'   tidytable::ungroup()
+#' enrolled <- ipeds[!is.na(ipeds$ENRTOT), ]
+#' enrollment <- split(enrolled$ENRTOT, enrolled$OBEREG, drop = TRUE)
+#' ipeds_summary <- data.frame(
+#'   OBEREG = names(enrollment),
+#'   N = lengths(enrollment),
+#'   SD_ENRTOT = vapply(enrollment, stats::sd, numeric(1))
+#' )
 #'
 #' # Example of proportional allocation
 #' ipeds_summary |>
-#'   tidytable::mutate(
-#'     n = allocate("proportional", N.h = N, n.samp = 500)
-#'   )
+#'   transform(n = allocate("proportional", N.h = N, n.samp = 500))
 #'
 #' # Example of power allocation
 #' ipeds_summary |>
-#'   tidytable::mutate(
-#'     n = allocate("power", N.h = N, power = 0.5, n.samp = 500)
-#'   )
+#'   transform(n = allocate("power", N.h = N, power = 0.5, n.samp = 500))
 #'
 #' # Example of Neyman allocation
 #' ipeds_summary |>
-#'   tidytable::mutate(
-#'     n = allocate("neyman", N.h = N, n.samp = 500, S.h = SD_ENRTOT)
-#'   )
+#'   transform(n = allocate("neyman", N.h = N, n.samp = 500, S.h = SD_ENRTOT))
 #'
 #' # Example of Neyman allocation with a lower bound of 5
 #' ipeds_summary |>
-#'   tidytable::mutate(
-#'     n = allocate("neyman", N.h = N, n.samp = 500, S.h = SD_ENRTOT, lbound = 5)
-#'   )
+#'   transform(n = allocate("neyman", N.h = N, n.samp = 500, S.h = SD_ENRTOT, lbound = 5))
 
 allocate <- function(
   allocation,

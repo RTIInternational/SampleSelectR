@@ -25,7 +25,7 @@
 #' @param sort_method A character string defining the method to implicitly sort the frame. Valid options are "serpentine" and "nest". Must coincide
 #'                    with sort_var; i.e., both must be NULL or both must be not NULL. Default is NULL.
 #'
-#' @return A tidytable object containing the entire frame with a selection indicator or just the sample, dependent on the value of outall.
+#' @return An object of the same class as `frame` (`data.frame`, `tibble`, or `data.table`) containing the entire frame with a selection indicator or just the sample, dependent on the value of outall. If strata is not NULL, the strata variables are the first columns.
 #' Selection probability and sampling weight are also included. May include various summary messages to the console when applicable for
 #' certain sampling methods.
 #'
@@ -164,14 +164,8 @@ select_sample <- function(frame, method, n, outall = FALSE, strata = NULL, mos =
     check_n_table(n, strata)
 
     # Check that there is a 1:1 correspondence between the distinct strata on frame and the values on the sample size table
-    get_distinct_str <- function(dat) {
-      dat |>
-        tidytable::distinct(tidytable::all_of(strata)) |>
-        tidytable::select(tidytable::all_of(strata))
-    }
-
-    strata_frame <- get_distinct_str(frame)
-    strata_n <- get_distinct_str(n)
+    strata_frame <- unique(as_plain_df(frame)[strata])
+    strata_n <- unique(as_plain_df(n)[strata])
 
     class_frame <- lapply(strata_frame, class) |> unlist()
     class_n <- lapply(strata_n, class) |> unlist()
@@ -187,26 +181,13 @@ select_sample <- function(frame, method, n, outall = FALSE, strata = NULL, mos =
       ))
     }
 
-    strata_not_n <- strata_frame |>
-      tidytable::anti_join(strata_n, by = strata)
-    strata_not_frame <- strata_n |>
-      tidytable::anti_join(strata_frame, by = strata)
+    key_frame <- strata_key(strata_frame, strata)
+    key_n <- strata_key(strata_n, strata)
+    strata_not_n <- strata_frame[!key_frame %in% key_n, , drop = FALSE]
+    strata_not_frame <- strata_n[!key_n %in% key_frame, , drop = FALSE]
 
     if (nrow(strata_not_frame) > 0 || nrow(strata_not_n) > 0) {
-      make_mismatch_text <- function(dat) {
-        dat |>
-          tidytable::mutate(row = tidytable::row_number()) |>
-          tidytable::pivot_longer(cols = -row) |>
-          tidytable::mutate(txt = paste(.data$name, .data$value, sep = "=")) |>
-          tidytable::summarise(
-            txt = paste(.data$txt, collapse = ", "),
-            .by = "row"
-          ) |>
-          tidytable::summarise(
-            txt = paste(.data$txt, collapse = "; ")
-          ) |>
-          tidytable::pull(.data$txt)
-      }
+      make_mismatch_text <- function(dat) paste(strata_text(dat), collapse = "; ")
 
       mismatches <- c()
       if (nrow(strata_not_n) > 0) {
@@ -291,87 +272,57 @@ select_sample <- function(frame, method, n, outall = FALSE, strata = NULL, mos =
 
   #### End Assertion Checks ####
 
-  # Stratified Sampling
+  frame_df <- as_plain_df(frame)
+
+  # Split the frame into strata, in the order each stratum first appears on
+  # the frame. Each stratum's frame leaves out the strata variables, which are
+  # added back at the front of the output.
   if (is.null(strata)) {
-    frame <- frame |>
-      tidytable::mutate(.strata = 1)
-
-    nvec <- n
-
-    n <- data.frame(.strata = 1, sample_size = nvec) |>
-      tidytable::mutate(strlab = NA)
-
-    strata <- ".strata"
-    strataog <- NULL
+    strata_rows <- list(seq_len(nrow(frame_df)))
+    sample_sizes <- n
+    labels <- list(NULL)
+    sample_vars <- names(frame_df)
   } else {
-    strataog <- strata
-    strnm <- tidytable::map(strata, ~ paste(.x, n[[.x]], sep = " = ")) |>
-      unlist() |>
-      matrix(nrow = length(strata), byrow = TRUE) |>
-      apply(2, paste, collapse = ", ")
-    n <- n |>
-      tidytable::mutate(strlab = strnm)
+    n_df <- as_plain_df(n)
+    frame_key <- strata_key(frame_df, strata)
+    first_rows <- which(!duplicated(frame_key))
+    strata_rows <- split(seq_len(nrow(frame_df)), factor(frame_key, levels = frame_key[first_rows]))
+    n_rows <- match(frame_key[first_rows], strata_key(n_df, strata))
+    sample_sizes <- n_df$sample_size[n_rows]
+    labels <- as.list(strata_text(n_df[n_rows, strata, drop = FALSE], sep = " = "))
+    sample_vars <- setdiff(names(frame_df), strata)
   }
 
-  # First, split the frame into multiple strata frames if strata is not NULL
-  strata_frames <-
-    frame |>
-    tidytable::group_by(tidytable::all_of(strata)) |>
-    tidytable::nest() |>
-    tidytable::full_join(n, by = strata) |>
-    tidytable::ungroup()
+  sampler <- switch(method,
+    srs = function(f, n, curstrat) srs(f, n, outall = outall, curstrat = curstrat),
+    sys_eq = function(f, n, curstrat) sys(f, n, curstrat = curstrat, outall = outall),
+    sys_pps = function(f, n, curstrat) sys_pps(f, n, mos = mos, outall = outall, curstrat = curstrat),
+    chromy_pps = function(f, n, curstrat) chromy_pps(f, n, mos = mos, outall = outall, curstrat = curstrat)
+  )
 
-  # Sort, if necessary
-  if (is.null(sort_method)) {
-    # do nothing
-  } else if (sort_method == "serpentine") {
-    strata_frames <- strata_frames |>
-      tidytable::mutate(data = tidytable::map(.data$data, ~ serp_sort(.x, sort_vars)))
-  } else if (sort_method == "nest") {
-    strata_frames <- strata_frames |>
-      tidytable::mutate(data = tidytable::map(.data$data, ~ tidytable::arrange(.x, tidytable::pick(tidytable::all_of(sort_vars)))))
-  }
+  samples <- Map(
+    function(rows, n_h, curstrat) {
+      stratum_frame <- frame_df[rows, sample_vars, drop = FALSE]
 
-  # Finally, pass along to helper sampling function based on method
+      # Sort, if necessary. "nest" sorts with method = "radix", which puts NA
+      # values last and sorts character values in C-locale order
+      if (identical(sort_method, "serpentine")) {
+        stratum_frame <- serp_sort(stratum_frame, sort_vars)
+      } else if (identical(sort_method, "nest")) {
+        sort_order <- do.call(order, c(unname(as.list(stratum_frame[sort_vars])), method = "radix"))
+        stratum_frame <- stratum_frame[sort_order, , drop = FALSE]
+      }
 
-  inplist <- list(frame = strata_frames$data, n = strata_frames$sample_size, curstrat = strata_frames$strlab)
+      stratum_sample <- sampler(stratum_frame, n_h, curstrat)
 
-  if (method == "srs") {
-    if (!is.null(strataog)) {
-      samptmp <- inplist |>
-        tidytable::pmap(.f = function(frame, n, curstrat) srs(frame, n, curstrat, outall = outall))
-    } else {
-      samptmp <- list(srs(inplist$frame[[1]], inplist$n, outall = outall))
-    }
-  } else if (method == "sys_eq") {
-    if (!is.null(strataog)) {
-      samptmp <- inplist |>
-        tidytable::pmap(.f = function(frame, n, curstrat) sys(frame, n, curstrat, outall = outall))
-    } else {
-      samptmp <- list(sys(inplist$frame[[1]], inplist$n, outall = outall))
-    }
-  } else if (method == "sys_pps") {
-    if (!is.null(strataog)) {
-      samptmp <- inplist |>
-        tidytable::pmap(.f = function(frame, n, curstrat) sys_pps(frame, n, curstrat, outall = outall, mos = mos))
-    } else {
-      samptmp <- list(sys_pps(inplist$frame[[1]], inplist$n, outall = outall, mos = mos))
-    }
-  } else if (method == "chromy_pps") {
-    if (!is.null(strataog)) {
-      samptmp <- inplist |>
-        tidytable::pmap(.f = function(frame, n, curstrat) chromy_pps(frame, n, curstrat, outall = outall, mos = mos))
-    } else {
-      samptmp <- list(chromy_pps(inplist$frame[[1]], inplist$n, outall = outall, mos = mos))
-    }
-  }
+      if (is.null(strata)) {
+        stratum_sample
+      } else {
+        cbind(frame_df[rep(rows[1], nrow(stratum_sample)), strata, drop = FALSE], stratum_sample)
+      }
+    },
+    strata_rows, sample_sizes, labels
+  )
 
-  sampout <- strata_frames |>
-    tidytable::select(tidytable::all_of(strataog)) |>
-    tidytable::mutate(sample = samptmp) |>
-    data.table() |>
-    tidytable::unnest(sample)
-
-  # Return final dataframe
-  return(sampout)
+  restore_class(do.call(rbind, unname(samples)), frame)
 }

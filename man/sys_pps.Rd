@@ -18,7 +18,7 @@ sys_pps(frame, n, mos, outall = FALSE, curstrat = NULL)
 \item{curstrat}{A character variable that specifies the current strata, only used as an assertion for the n == N test.}
 }
 \value{
-Returns an object of type tidytable that contains the weight, selection probability, number of hits, etc plus all original variables.
+Returns an object of the same class as \code{frame} (\code{data.frame}, \code{tibble}, or \code{data.table}) that contains the weight, selection probability, number of hits, etc plus all original variables.
 }
 \description{
 Draws a systematic sample of size n. Each unit's probability of selection is proportional to its size measure.

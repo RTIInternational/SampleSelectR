@@ -1,5 +1,6 @@
 # Dev version
 
+* SampleSelectR no longer depends on tidytable or data.table; it now uses base R plus checkmate, rlang, and tibble (so tibbles, including the bundled datasets, print compactly). data.table is now only suggested. Functions now return the same class as their input: a `data.frame` gives a `data.frame`, a tibble gives a tibble, and a `data.table` gives a `data.table`. Previously every function returned a tidytable. Samples are unchanged: the same seed gives the same sample as before. Sampling is also much faster, especially with many strata or large frames: for example, `select_sample()` with 500 strata is about 10 to 20 times faster, and `serp_sort()` and `chromy_pps()` are about 7 to 40 times faster.
 * Corrected systematic sampling algorithm start values. [#15](https://github.com/RTIInternational/SampleSelectR/issues/15)
 * The measure of size (`mos`) for `sys_pps()`, `chromy_pps()`, and `select_sample()` must now be greater than 0 for every unit. Previously a value of 0 was allowed, and `chromy_pps()` could select units with a measure of size of 0 when all expected hits were below 1.
 * Added stochastic tests checking that `srs()`, `sys()`, `sys_pps()`, and `chromy_pps()` select units at their expected rates.

@@ -26,15 +26,15 @@ Depends:
     R (>= 4.1.0)
 Imports: 
     checkmate,
-    data.table,
     rlang (>= 1.0.0),
     stats,
-    tidytable,
+    tibble,
     utils
 LazyData: true
 URL: https://github.com/RTIInternational/SampleSelectR, https://rtiinternational.github.io/SampleSelectR/
 BugReports: https://github.com/RTIInternational/SampleSelectR/issues
 Suggests: 
+    data.table,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.0

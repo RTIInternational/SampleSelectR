@@ -10,19 +10,18 @@
 #'
 #' @param curstrat A character string indicating the current stratum. Used only for printing messages when n = N. Default is NULL.
 #'
-#' @return A tidytable object containing the entire frame with a selection indicator or just the sample, dependent on the value of outall.
+#' @return An object of the same class as `frame` (`data.frame`, `tibble`, or `data.table`) containing the entire frame with a
+#' selection indicator or just the sample, dependent on the value of outall.
 #' Selection probability and sampling weight are also included. The sample size, n, and the population size, N, are printed to the console.
 #'
 #'
 #' @examples
 #' # Random sample of 200 universities, only sampled rows returned
 #' ipeds |>
-#'   tidytable::filter(!is.na(ENRTOT)) |>
 #'   srs(n = 200, outall = FALSE)
 #'
 #' # Return full dataset with selection indicators
 #' ipeds |>
-#'   tidytable::filter(!is.na(ENRTOT)) |>
 #'   srs(n = 200, outall = TRUE)
 #'
 
@@ -38,31 +37,20 @@ srs <- function(frame, n, outall = FALSE, curstrat = NULL) {
 
   # Take the SRS and create sampling-related columns
   selectedVector <- sample(x = N, size = n, replace = FALSE)
+  selected <- logical(N)
+  selected[selectedVector] <- TRUE
 
-  frame <- frame |>
-    tidytable::mutate(
-      rowNum = tidytable::row_number(),
-      SelectionProbability = .env$n / .env$N,
-      SamplingWeight = tidytable::if_else(
-        .data$rowNum %in% .env$selectedVector,
-        .env$N / .env$n,
-        NA_real_
-      ),
-      SelectionIndicator = .data$rowNum %in% .env$selectedVector
-    ) |>
-    tidytable::select(-tidytable::all_of("rowNum"))
+  out <- as_plain_df(frame)
+  out$SelectionProbability <- n / N
+  out$SamplingWeight <- weight_if_selected(selected, N / n)
+  out$SelectionIndicator <- selected
 
   # Output to screen
   Sampling_Output(n, N, curstrat = curstrat)
 
   # Return only the sample or the frame with selection indicator based on value of outall
   if (!outall) {
-    sample <- frame |>
-      tidytable::filter(.data$SelectionIndicator) |>
-      tidytable::select(-tidytable::all_of("SelectionIndicator"))
-
-    return(sample)
-  } else {
-    return(frame)
+    out <- keep_selected(out, selected)
   }
+  restore_class(out, frame)
 }

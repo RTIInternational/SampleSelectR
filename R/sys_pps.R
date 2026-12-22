@@ -12,7 +12,7 @@
 #'
 #' @param curstrat A character variable that specifies the current strata, only used as an assertion for the n == N test.
 #'
-#' @return Returns an object of type tidytable that contains the weight, selection probability, number of hits, etc plus all original variables.
+#' @return Returns an object of the same class as `frame` (`data.frame`, `tibble`, or `data.table`) that contains the weight, selection probability, number of hits, etc plus all original variables.
 #'
 #' @examples
 #'
@@ -32,24 +32,10 @@ sys_pps <- function(frame, n, mos, outall = FALSE, curstrat = NULL) {
   check_string_mos(mos, frame)
 
   N <- nrow(frame)
-  CONST_ORDER_FRAME_VARS <- rlang::parse_exprs(colnames(frame))
+  out <- as_plain_df(frame)
 
-  assert_frame <- as.data.frame(frame)
-  # Need to use assert_frame, given syntax may not work if not data.frame
-  cumulativeSize <- cumsum(assert_frame[, mos])
-
-  # Assuming this is the total
+  cumulativeSize <- cumsum(out[[mos]])
   totalSize <- cumulativeSize[N]
-
-  # Create variables in dataset
-  symbol_mos <- rlang::parse_expr(mos)
-  # Also to make variable rowNum to sort data later for merging with frame
-  tbd_data_1 <- frame |>
-    tidytable::mutate(
-      rowNum = tidytable::row_number(),
-      ExpectedHits = .env$n * (!!(symbol_mos) / .env$totalSize),
-      SamplingWeight = .data$ExpectedHits^-1
-    )
 
   # Create the sampling intervals
   k <- totalSize / n
@@ -58,61 +44,25 @@ sys_pps <- function(frame, n, mos, outall = FALSE, curstrat = NULL) {
   r <- stats::runif(1, 0, k)
 
   selectedSizePoints <- r + k * (0:(n - 1))
-
   sizeIntervals <- c(0, cumulativeSize)
-
   selectedVector <- findInterval(selectedSizePoints, sizeIntervals)
 
-  # Using selectedVector, get the total counts of each index
+  # Number of times each unit was hit, and the sampling-related columns
+  expectedHits <- n * (out[[mos]] / totalSize)
+  numberHits <- tabulate(selectedVector, nbins = N)
+  selected <- numberHits > 0
 
-  selectedVector_counts <- selectedVector |>
-    as.data.frame() |>
-    tidytable::count(selectedVector, name = "NumberHits")
+  out$SelectionIndicator <- selected
+  out$SamplingWeight <- weight_if_selected(selected, expectedHits^-1)
+  out$NumberHits <- numberHits
+  out$ExpectedHits <- expectedHits
 
-
-
-  tbd_data_2 <- tbd_data_1 |>
-    tidytable::left_join(
-      selectedVector_counts,
-      by = c("rowNum" = "selectedVector")
-    ) |>
-    # Need to zero filled NumberHits
-    tidytable::mutate(
-      NumberHits = tidytable::replace_na(.data$NumberHits, replace = 0),
-      SelectionIndicator = .data$rowNum %in% .env$selectedVector,
-      # Make SamplingWeight to be NA if not selected
-      SamplingWeight = tidytable::case_when(
-        SelectionIndicator == TRUE ~ .data$SamplingWeight,
-        TRUE ~ NA_real_
-      )
-    ) |>
-    # Sort the data to be in order
-    tidytable::arrange(.data$rowNum) |>
-    # Keep selected variables
-    tidytable::select(
-      # Original variables
-      !!!(CONST_ORDER_FRAME_VARS),
-      # New created variables in order
-      tidytable::all_of(c(
-        "SelectionIndicator",
-        "SamplingWeight",
-        "NumberHits",
-        "ExpectedHits"
-      ))
-    )
-
-  # Using tbd_data_2, need to create the returndata based on the parameter outall
-  if (outall == FALSE) {
-    returndata <- tbd_data_2 |>
-      tidytable::filter(.data$SelectionIndicator == TRUE) |>
-      tidytable::select(-tidytable::all_of("SelectionIndicator"))
-  } else {
-    returndata <- tbd_data_2
+  if (!outall) {
+    out <- keep_selected(out, selected)
   }
 
   # Output to screen
   Sampling_Output(n, N, k = k, r = r, curstrat = curstrat)
 
-  # Return the data
-  return(returndata)
+  restore_class(out, frame)
 }

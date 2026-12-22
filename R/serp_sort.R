@@ -40,88 +40,68 @@ serp_sort <- function(.data, ..., naorder = TRUE, sortID = FALSE) {
   checkmate::assert_names(colnames(.data), must.include = vars, .var.name = "colnames(.data)")
 
   j <- length(vars)
-  sort_vars <- vector("list", length = j)
-  for (i in seq_along(vars)) {
-    sort_vars[[i]] <- vars[seq_len(i)]
+
+  # The sort group columns (sortSerp1, ..., sortSerpj) must not already exist
+  for (groupid in paste0("sortSerp", seq_len(j))) {
+    stop_if_invalid(
+      checkmate::check_names(colnames(.data), disjunct.from = groupid),
+      paste0(
+        "The data already has a column named '", groupid,
+        "', which is needed for sorting. Rename or remove that column first."
+      )
+    )
   }
 
-  # Sort .data by first variable in list of column names (...)
-  .data <- .data[order(.data[[vars[1]]], na.last = ifelse(naorder, TRUE, FALSE)), ]
+  df <- as_plain_df(.data)
 
-  # Use helper function to create first sort group variable, called sortSerp1
-  .data <- create_group_variable(.data, sort_vars[[1]], "sortSerp1")
+  # Work on the sort variables only, building up a row order (perm) and
+  # subsetting the frame once at the end. groups[[i]] numbers the groups
+  # formed by the first i variables, in order of first appearance.
 
-  # If only one variable to sort by, then return this data frame
-  if (j == 1) {
-    if (!sortID) {
-      .data <- .data |> tidytable::select(-tidytable::starts_with("sortSerp"))
-    }
-    return(.data)
+  # Sort by the first variable, then number its groups
+  perm <- order(df[[vars[1]]], na.last = naorder)
+  groups <- list(serp_group_id(0L, df[[vars[1]]][perm]))
+
+  # Sort each later variable within the groups formed by the variables before
+  # it: ascending in odd-numbered groups and descending in even-numbered
+  # groups, which gives the serpentine pattern
+  for (i in seq_len(j)[-1]) {
+    prev_group <- groups[[i - 1]]
+    v <- df[[vars[i]]][perm]
+    descending <- prev_group %% 2 == 0
+
+    # xtfrm() gives numeric keys that sort as v does (ties included), so
+    # negating them sorts descending
+    key <- as.numeric(xtfrm(v))
+    is_na <- is.na(key)
+    key[is_na] <- 0
+    key[descending] <- -key[descending]
+
+    # NA values sort as largest when naorder is TRUE, so they go last when
+    # ascending and first when descending; the reverse when naorder is FALSE
+    na_rank <- ifelse(is_na, ifelse(naorder != descending, 1L, -1L), 0L)
+
+    # Stable sort, so ties keep their current order within each group
+    o <- order(prev_group, na_rank, key, method = "radix")
+    perm <- perm[o]
+    groups <- lapply(groups, `[`, o)
+    groups[[i]] <- serp_group_id(groups[[i - 1]], v[o])
   }
 
-  # Sort the next variable in alternating ascending and descending order based on first sort group variable
-  for (i in 2:j) {
-    # Sort variable j in alternating ascending and descending order based on sort group variable produced by sorting on variables 1 to (j-1), within grouping
-    # If sortSerpj is odd, sort in ascending order, if even, sort in descending order
+  sorted <- df[perm, , drop = FALSE]
 
-    if (i == 2) {
-      sd_i2 <- data.frame() # Initialize empty data frame
-      k <- max(.data[[paste0("sortSerp", i - 1)]]) # Take max number of sort groups for following loop
-      for (l in 1:k) {
-        .data2 <- .data[.data[[paste0("sortSerp", i - 1)]] == l, ] # Splitting data frame into groups to alternate sorting order
-
-        # Create last variable for each sort group
-        if (naorder & l %% 2 == 0) { # Want NA values as largest and sort is descending - > put them first
-          last <- FALSE
-        } else if (naorder & l %% 2 != 0) { # Want NA values as largest and sort is ascending -> put them last
-          last <- TRUE
-        } else if (!naorder & l %% 2 == 0) { # Want NA values as smallest and sort is descending -> put them last
-          last <- TRUE
-        } else if (!naorder & l %% 2 != 0) { # Want NA values as smallest and sort is ascending -> put them first
-          last <- FALSE
-        }
-
-        .data3 <- .data2[order(.data2[[vars[i]]], decreasing = ifelse(l %% 2 == 0, TRUE, FALSE), na.last = last), ] # Sort based on even/odd group
-        assign(paste0("sorted_data", l), .data3) # Create data frame for each sorted group
-        sd_i2 <- tidytable::bind_rows(sd_i2, get(paste0("sorted_data", l))) # Combine all sorted data frames into one
-      }
-    } else {
-      assign(paste0("sd_i", i), data.frame()) # Initialize empty data frame
-      usethis <- get(paste0("sd_i", i - 1)) # Use most recent sorted data frame for sorting
-      k <- max(usethis[[paste0("sortSerp", i - 1)]])
-
-      for (l in 1:k) {
-        usethis2 <- usethis[usethis[[paste0("sortSerp", i - 1)]] == l, ]
-
-        # Create last variable for each sort group
-        if (naorder & l %% 2 == 0) { # Want NA values as largest and sort is descending - > put them first
-          last <- FALSE
-        } else if (naorder & l %% 2 != 0) { # Want NA values as largest and sort is ascending -> put them last
-          last <- TRUE
-        } else if (!naorder & l %% 2 == 0) { # Want NA values as smallest and sort is descending -> put them last
-          last <- TRUE
-        } else if (!naorder & l %% 2 != 0) { # Want NA values as smallest and sort is ascending -> put them first
-          last <- FALSE
-        }
-
-        usethis3 <- usethis2[order(usethis2[[vars[i]]], decreasing = ifelse(l %% 2 == 0, TRUE, FALSE), na.last = last), ]
-        assign(paste0("sd_l", l), usethis3)
-        assign(paste0("sd_i", i), tidytable::bind_rows(get(paste0("sd_i", i)), get(paste0("sd_l", l)))) # Combine all sorted data frames into one
-      }
-      rm(list = ls(pattern = paste0("sd_l", "\\d+"))) # Remove all sd_l data frames for next iteration of loop
-    }
-
-    # Create a grouping variable based on sorting variables 1 to j
-    md <- get(paste0("sd_i", i)) # Get the current sorted data frame
-    assign(paste0("sd_i", i), create_group_variable(md, sort_vars[[i]], paste0("sortSerp", i)))
+  # Add the sort group variables if asked for
+  if (sortID) {
+    sorted[paste0("sortSerp", seq_len(j))] <- groups
   }
 
-  final <- get(paste0("sd_i", j)) # Take last sorted data frame as final
+  restore_class(sorted, .data)
+}
 
-  # Remove sortSerp variables per sortID value
-  if (!sortID) {
-    final <- final |> tidytable::select(-tidytable::starts_with("sortSerp"))
-  }
-
-  return(final)
+# Number the groups formed by an existing group id and a new variable, in
+# order of first appearance (NA is its own group)
+serp_group_id <- function(prev_group, v) {
+  code <- match(v, unique(v))
+  combined <- prev_group * (max(code) + 1) + code
+  match(combined, unique(combined))
 }

@@ -8,19 +8,5 @@ export(serp_sort)
 export(srs)
 export(sys)
 export(sys_pps)
-importFrom(data.table,
-  ":=",
-  .BY,
-  .EACHI,
-  .GRP,
-  .I,
-  .N,
-  .NGRP,
-  .SD,
-  data.table
-)
-importFrom(rlang,
-  .data,
-  .env
-)
 importFrom(stats,runif)
+importFrom(tibble,as_tibble)
