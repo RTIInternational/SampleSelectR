@@ -1,6 +1,6 @@
 Package: SampleSelectR
 Title: Randomly Select Samples for Various Probability-Based Methods
-Version: 1.0.0
+Version: 1.1.0
 Authors@R: c(
     person("Stephanie", "Zimmer", , "sazimmer@rti.org", role = c("aut", "cre")),
     person("John David", "Bunker, Jr.", role = "aut"),
