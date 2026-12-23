@@ -13,7 +13,11 @@ run_all <- function(frame) {
     select_sample = select_sample(frame, "srs", n = sizes, strata = "reg"),
     select_sample_unstratified = select_sample(frame, "sys_eq", n = 3),
     serp_sort = serp_sort(frame, "reg", "id"),
-    setaside_frame = identify_setaside_certainty(frame, n = 2, mos = "mos")$frame,
+    setaside_frame = identify_setaside_certainty(
+      frame,
+      n = 2,
+      mos = "mos"
+    )$frame,
     setaside_n = identify_setaside_certainty(frame, n = 2, mos = "mos")$n
   ))
 }
@@ -51,6 +55,13 @@ test_that("a data.table gives a data.table that still works with :=", {
 test_that("a tidytable gives a tidytable", {
   skip_if_not_installed("data.table")
   frame_tt <- data.table::as.data.table(frame_df)
-  data.table::setattr(frame_tt, "class", c("tidytable", "tbl", "data.table", "data.frame"))
-  expect_all_class(run_all(frame_tt), c("tidytable", "tbl", "data.table", "data.frame"))
+  data.table::setattr(
+    frame_tt,
+    "class",
+    c("tidytable", "tbl", "data.table", "data.frame")
+  )
+  expect_all_class(
+    run_all(frame_tt),
+    c("tidytable", "tbl", "data.table", "data.frame")
+  )
 })

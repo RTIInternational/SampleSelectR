@@ -1,18 +1,31 @@
 #' Select a systematic PPS sample
 #'
-#' Draws a systematic sample of size n. Each unit's probability of selection is proportional to its size measure.
+#' Draws a systematic sample of size n. Each unit's probability of selection is
+#' proportional to its size measure.
 #'
 #' @param frame The input data frame for the function to work on.
 #'
-#' @param n The sample size, the parameter expects an integer of length 1.  The function will check if n is less than or equal to the number of rows in the input frame.
+#' @param n The sample size, the parameter expects an integer of length 1.  The
+#'   function will check if n is less than or equal to the number of rows in the
+#'   input frame.
 #'
-#' @param mos The measure of size, the parameter expects a character string to indicate the variable to be use as the measure of size.  The variable must exists on the frame and be a non-missing numeric variable with all values greater than 0.
+#' @param mos The measure of size, the parameter expects a character string to
+#'   indicate the variable to be use as the measure of size.  The variable must
+#'   exists on the frame and be a non-missing numeric variable with all values
+#'   greater than 0.
 #'
-#' @param outall Output all records or selected records.  If outall is TRUE, then all records are return and the following variables are created: SelectionIndicator, SamplingWeight, NumberHits, and ExpectedHits.  If outall is FALSE, then the selected records are return and the following variables are created:  SamplingWeight, NumberHits, ExpectedHits.
+#' @param outall Output all records or selected records.  If outall is TRUE,
+#'   then all records are return and the following variables are created:
+#'   SelectionIndicator, SamplingWeight, NumberHits, and ExpectedHits.  If
+#'   outall is FALSE, then the selected records are return and the following
+#'   variables are created:  SamplingWeight, NumberHits, ExpectedHits.
 #'
-#' @param curstrat A character variable that specifies the current strata, only used as an assertion for the n == N test.
+#' @param curstrat A character variable that specifies the current strata, only
+#'   used as an assertion for the n == N test.
 #'
-#' @return Returns an object of the same class as `frame` (`data.frame`, `tibble`, or `data.table`) that contains the weight, selection probability, number of hits, etc plus all original variables.
+#' @return Returns an object of the same class as `frame` (`data.frame`,
+#'   `tibble`, or `data.table`) that contains the weight, selection probability,
+#'   number of hits, etc plus all original variables.
 #'
 #' @examples
 #'
@@ -54,19 +67,18 @@ sys_pps <- function(frame, n, mos, outall = FALSE, curstrat = NULL) {
   restore_class(out, frame)
 }
 
-#' Systematic PPS selection
-#'
-#' Lays the units end to end on a line, each taking a length equal to its
-#' size, and selects the units containing the points r, r + k, ...,
-#' r + (n - 1)k, where k is the total size divided by n and r is a random
-#' start in [0, k). Used by `sys_pps()`, and by `sys()` with every size equal
-#' to 1.
-#'
-#' @param size A numeric vector of sizes, all greater than 0.
-#' @param n The sample size.
-#' @return A list with `hits` (the number of times each unit is selected),
-#'   the sampling interval `k`, the random start `r`, and `total_size`.
-#' @noRd
+# Systematic PPS selection
+#
+# Lays the units end to end on a line, each taking a length equal to its
+# size, and selects the units containing the points r, r + k, ...,
+# r + (n - 1)k, where k is the total size divided by n and r is a random
+# start in [0, k). Used by `sys_pps()`, and by `sys()` with every size equal
+# to 1.
+#
+# @param size A numeric vector of sizes, all greater than 0.
+# @param n The sample size.
+# @return A list with `hits` (the number of times each unit is selected),
+#   the sampling interval `k`, the random start `r`, and `total_size`.
 sys_pps_select <- function(size, n) {
   cumulative_size <- cumsum(size)
   total_size <- cumulative_size[length(size)]

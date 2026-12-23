@@ -48,7 +48,7 @@ test_that("chromy hits within correct range for PNR case", {
 
 chromy_pps_hits <- function(frame, n, reps) {
   sim_hits(
-    function() chromy_pps(frame, n, mos = "mos", outall = TRUE)$NumberHits,
+    \() chromy_pps(frame, n, mos = "mos", outall = TRUE)$NumberHits,
     reps = reps
   )
 }
@@ -83,10 +83,16 @@ test_that("chromy_pps requires a measure of size greater than 0", {
 })
 
 test_that("chromy_inner reports a non-whole exphits sum clearly", {
-  expect_error(chromy_inner(c(0.5, 0.4, 1)), "must add up to a whole number.*1.9")
+  expect_error(
+    chromy_inner(c(0.5, 0.4, 1)),
+    "must add up to a whole number.*1.9"
+  )
   expect_error(chromy_inner(c(-0.5, 1.5, 1)), "not >= 0")
 })
 
 test_that("chromy_inner failures are reported as internal errors", {
-  expect_error(chromy_inner(c(0.5, 0.4, 1)), "internal error.*SampleSelectR.*report")
+  expect_error(
+    chromy_inner(c(0.5, 0.4, 1)),
+    "internal error.*SampleSelectR.*report"
+  )
 })
