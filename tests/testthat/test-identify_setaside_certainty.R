@@ -36,7 +36,7 @@ test_that("no certainty stratum when no unit reaches the threshold", {
     n = 2,
     mos = "mos"
   ))
-  expect_false(any(res$frame$Certainty))
+  expect_all_false(res$frame$Certainty)
   expect_equal(res$frame$CertaintyMOS, frame$mos)
   expect_equal(res$n$CertaintyStratum, "Noncertainty")
   expect_equal(res$n$sample_size, 2)
@@ -50,7 +50,7 @@ test_that("threshold changes which units are set aside", {
     n = 2,
     mos = "mos"
   ))
-  expect_false(any(res1$frame$Certainty))
+  expect_all_false(res1$frame$Certainty)
   res2 <- suppressMessages(
     identify_setaside_certainty(frame, n = 2, mos = "mos", threshold = 0.8)
   )
@@ -141,7 +141,7 @@ test_that("output can be passed to select_sample and selects all certainty units
       strata = "Region"
     )
   )
-  expect_true(any(res$frame$Certainty))
+  expect_contains(res$frame$Certainty, TRUE)
   for (method in c("sys_pps", "chromy_pps")) {
     set.seed(8675309)
     samp <- suppressMessages(
@@ -156,10 +156,10 @@ test_that("output can be passed to select_sample and selects all certainty units
     expect_equal(sum(samp$NumberHits), sum(sizes$sample_size))
     cert <- samp[samp$Certainty, ]
     expect_setequal(cert$GEOID, res$frame$GEOID[res$frame$Certainty])
-    expect_true(all(cert$NumberHits == 1))
-    expect_true(all(cert$SamplingWeight == 1))
+    expect_all_equal(cert$NumberHits, 1)
+    expect_all_equal(cert$SamplingWeight, 1)
     # no non-certainty unit has expected hits of 1 or more
-    expect_true(all(samp$ExpectedHits[!samp$Certainty] < 1))
+    expect_lt(max(samp$ExpectedHits[!samp$Certainty]), 1)
   }
 })
 
@@ -172,51 +172,48 @@ test_that("invalid inputs give errors", {
   sizes <- data.frame(region = c("A", "B"), sample_size = c(1, 1))
   quiet <- function(...) suppressMessages(identify_setaside_certainty(...))
 
-  expect_error(quiet(as.list(frame), n = 1, mos = "mos"), "type 'data.frame'")
-  expect_error(quiet(frame, n = 1, mos = "nope"), "must include")
-  expect_error(
+  expect_snapshot(quiet(as.list(frame), n = 1, mos = "mos"), error = TRUE)
+  expect_snapshot(quiet(frame, n = 1, mos = "nope"), error = TRUE)
+  expect_snapshot(
     quiet(transform(frame, mos = c(0, 1, 2, 3)), n = 1, mos = "mos"),
-    "greater than 0"
+    error = TRUE
   )
-  expect_error(quiet(frame, n = 1.5, mos = "mos"), "positive integer")
-  expect_error(
-    quiet(frame, n = 5, mos = "mos"),
-    "greater than the number of units"
-  )
-  expect_error(quiet(frame, n = 1, mos = "mos", threshold = 0), "threshold")
-  expect_error(
+  expect_snapshot(quiet(frame, n = 1.5, mos = "mos"), error = TRUE)
+  expect_snapshot(quiet(frame, n = 5, mos = "mos"), error = TRUE)
+  expect_snapshot(quiet(frame, n = 1, mos = "mos", threshold = 0), error = TRUE)
+  expect_snapshot(
     quiet(frame, n = 1, mos = "mos", strata = "nope"),
-    "present on the frame"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     quiet(frame, n = 1, mos = "mos", strata = "region"),
-    "must be a data frame"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     quiet(frame, n = sizes[1, ], mos = "mos", strata = "region"),
-    "must match exactly"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     quiet(frame, n = sizes[c(1, 1, 2), ], mos = "mos", strata = "region"),
-    "repeated strata"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     quiet(transform(frame, Certainty = 1), n = 1, mos = "mos"),
-    "already has a column"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     quiet(
       transform(frame, region = c("Certainty", "Certainty", "B", "B")),
       n = data.frame(region = c("Certainty", "B"), sample_size = 1),
       mos = "mos",
       strata = "region"
     ),
-    "label for certainty units"
+    error = TRUE
   )
   # threshold below 1 can set aside more units than the sample size
-  expect_error(
+  expect_snapshot(
     quiet(data.frame(mos = c(1, 1)), n = 1, mos = "mos", threshold = 0.5),
-    "Use a larger `threshold`"
+    error = TRUE
   )
 })
 
@@ -259,29 +256,29 @@ test_that("custom names avoid clashes with existing columns and strata", {
       flag_var = "CertFlag"
     )
   )
-  expect_true("CertFlag" %in% names(res$frame))
+  expect_contains(names(res$frame), "CertFlag")
   expect_equal(res$frame$Certainty, frame$Certainty)
 })
 
 test_that("invalid names give errors", {
   frame <- data.frame(id = 1:4, mos = c(1, 2, 3, 4))
   quiet <- function(...) suppressMessages(identify_setaside_certainty(...))
-  expect_error(quiet(frame, n = 1, mos = "mos", flag_var = ""), "flag_var")
-  expect_error(
+  expect_snapshot(quiet(frame, n = 1, mos = "mos", flag_var = ""), error = TRUE)
+  expect_snapshot(
     quiet(frame, n = 1, mos = "mos", certainty_label = NA_character_),
-    "certainty_label"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     quiet(frame, n = 1, mos = "mos", mos_var = "Certainty"),
-    "must all be different"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     quiet(frame, n = 1, mos = "mos", strata_var = "id"),
-    "already has a column"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     quiet(frame, n = 1, mos = "mos", certainty_label = "Noncertainty"),
-    "label for certainty units"
+    error = TRUE
   )
 })
 
@@ -293,7 +290,7 @@ test_that("strata values that join to the same label give an error", {
     mos = 1
   )
   sizes <- data.frame(a = c("A_B", "A"), b = c("C", "B_C"), sample_size = 1)
-  expect_error(
+  expect_snapshot(
     suppressMessages(
       identify_setaside_certainty(
         frame,
@@ -302,7 +299,7 @@ test_that("strata values that join to the same label give an error", {
         strata = c("a", "b")
       )
     ),
-    "same label for different strata"
+    error = TRUE
   )
 })
 
@@ -398,7 +395,7 @@ test_that("an unused factor level matching the certainty label gives an error", 
     mos = 1
   )
   sizes <- data.frame(region = c("A", "B"), sample_size = 1)
-  expect_error(
+  expect_snapshot(
     suppressMessages(
       identify_setaside_certainty(
         frame,
@@ -407,7 +404,7 @@ test_that("an unused factor level matching the certainty label gives an error", 
         strata = "region"
       )
     ),
-    "label for certainty units"
+    error = TRUE
   )
 })
 
@@ -442,7 +439,7 @@ test_that("factor output can be passed to select_sample", {
     )
   )
   expect_equal(sum(samp$NumberHits), 200)
-  expect_true(all(samp$SamplingWeight[samp$Certainty] == 1))
+  expect_all_equal(samp$SamplingWeight[samp$Certainty], 1)
   expect_s3_class(samp$CertaintyStratum, "factor")
 })
 
@@ -478,32 +475,24 @@ test_that("identify_setaside_certainty errors name the function and list mismatc
     region = c("A", "A", "B", "B"),
     mos = c(1, 2, 3, 4)
   )
-  err <- expect_error(
+  expect_snapshot(
     suppressMessages(identify_setaside_certainty(
       frame,
       n = data.frame(region = c("A", "C"), sample_size = 1),
       mos = "mos",
       strata = "region"
     )),
-    "must match exactly.*On the frame but not in n: B.*In n but not on the frame: C"
-  )
-  expect_equal(
-    rlang::call_name(conditionCall(err)),
-    "identify_setaside_certainty"
+    error = TRUE
   )
 
   # Raised in the internal find_certainty(), but names the function the user called
-  err <- expect_error(
+  expect_snapshot(
     suppressMessages(identify_setaside_certainty(
       data.frame(mos = c(1, 1)),
       n = 1,
       mos = "mos",
       threshold = 0.5
     )),
-    "Use a larger `threshold`"
-  )
-  expect_equal(
-    rlang::call_name(conditionCall(err)),
-    "identify_setaside_certainty"
+    error = TRUE
   )
 })

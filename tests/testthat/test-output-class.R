@@ -49,7 +49,7 @@ test_that("a data.table gives a data.table that still works with :=", {
 
   samp <- suppressMessages(srs(frame_dt, 3))
   expect_no_warning(data.table::set(samp, j = "flag", value = TRUE))
-  expect_true("flag" %in% names(samp))
+  expect_contains(names(samp), "flag")
 })
 
 test_that("a tidytable gives a tidytable", {
