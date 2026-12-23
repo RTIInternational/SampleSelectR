@@ -3,36 +3,48 @@
 #' Compute the proportional, power, Neyman, and optimal sample allocations.
 #'
 #' @section Method:
-#' The \emph{allocate} function allocates a sample size \emph{n} on \emph{H} strata using one of the following allocation methods:
+#' The \emph{allocate} function allocates a sample size \emph{n} on \emph{H}
+#' strata using one of the following allocation methods:
 #' \enumerate{
-#'   \item Proportional allocation \[\code{n.samp, N.h, allocation = "proportional"}\]
+#'   \item Proportional allocation
+#'     \[\code{n.samp, N.h, allocation = "proportional"}\]
 #'         \deqn{n_h = n \times \frac{N_h}{\sum\limits_{h=1}^H N_h}}
 #'         where \cr
-#'         \eqn{n}: total sample size to be allocated (function input is \code{n.samp}), and \cr
-#'         \eqn{N_h}: population size of stratum \emph{h} (function input is \code{N.h}).
+#'         \eqn{n}: total sample size to be allocated (function input is
+#'         \code{n.samp}), and \cr
+#'         \eqn{N_h}: population size of stratum \emph{h} (function input is
+#'         \code{N.h}).
 #'   \item Power allocation \[\code{n.samp, N.h, power, allocation = "power"}\]
 #'         \deqn{n_h = n \times \frac{N_h^\alpha}{\sum\limits_{h=1}^H N_h^\alpha}}
 #'          where \cr
-#'          \eqn{\alpha}: a power value to control over-under-sampling with \eqn{0 \le \alpha \le 1} (function input is \code{power}).
+#'          \eqn{\alpha}: a power value to control over-under-sampling with
+#'          \eqn{0 \le \alpha \le 1} (function input is \code{power}).
 #'   \item Neyman allocation \[\code{n.samp, N.h, S.h, allocation = "neyman"}\]
 #'         \deqn{n_h = n \times \frac{N_h S_h}{\sum\limits_{h=1}^H N_h S_h}}
 #'         where \cr
-#'         \eqn{S_h}:  standard deviation of stratum \emph{h} (function input is \code{S.h}).
+#'         \eqn{S_h}:  standard deviation of stratum \emph{h} (function input is
+#'         \code{S.h}).
 #'    \item Optimal allocation
 #'           \itemize{
-#'             \item cost-constrained \[\code{N.h, S.h, c.h, cost, allocation = "optimal"}\]
+#'             \item cost-constrained
+#'               \[\code{N.h, S.h, c.h, cost, allocation = "optimal"}\]
 #'                   \deqn{n_h = (C - c_0) \times \frac{N_h S_h / \sqrt{c_h}}{\sum\limits_{h=1}^H N_h S_h \sqrt{c_h}}}
 #'             where \cr
-#'             \eqn{c_h}: cost per unit in stratum \emph{h} (function input is \code{c.h}), and \cr
-#'             \eqn{(C - c_0)}: total variable cost (function input is \code{cost})
-#'             \item precision-constrained \[\code{N.h, S.h, c.h, variance, allocation = "optimal"}\]
+#'             \eqn{c_h}: cost per unit in stratum \emph{h} (function input is
+#'             \code{c.h}), and \cr
+#'             \eqn{(C - c_0)}: total variable cost (function input is
+#'             \code{cost})
+#'             \item precision-constrained
+#'               \[\code{N.h, S.h, c.h, variance, allocation = "optimal"}\]
 #'                   \deqn{n_h = N_h S_h / \sqrt{c_h} \times \frac{\sum\limits_{h=1}^H N_h S_h \sqrt{c_h}}{V_0 \left(\sum\limits_{h=1}^H  N_h \right)^2 + \sum\limits_{h=1}^H N_h S_h^2}}
 #'             where \cr
-#'             \eqn{V_0}: fixed variance target for estimated mean (function input is \code{variance})
+#'             \eqn{V_0}: fixed variance target for estimated mean (function
+#'             input is \code{variance})
 #'           }
 #' }
 #'
-#' The table below presents the relevant inputs for each type; when irrelevant inputs are entered, an error message will be displayed.
+#' The table below presents the relevant inputs for each type; when irrelevant
+#' inputs are entered, an error message will be displayed.
 #'
 #' \tabular{lllllllll}{
 #'   \strong{allocation} \tab \strong{N.h} \tab \strong{n.samp} \tab \strong{S.h} \tab \strong{c.h} \tab \strong{cost} \tab \strong{variance} \tab \strong{lbound} \tab \strong{power} \cr
@@ -43,34 +55,51 @@
 #'   optimal: precision-constrained \tab X \tab  \tab X \tab X \tab  \tab X \tab X \tab
 #' }
 #'
-#' @param allocation type of allocation, must be one of \code{"proportional"}, \code{"power"}, \code{"neyman"}, or \code{"optimal"}.
-#' @param n.samp total sample size to be allocated (positive integer of length 1). \cr\cr
-#'        required for the following allocation types: proportional, power, and Neyman, and \code{NULL} otherwise.
-#' @param N.h vector of population stratum sizes (\eqn{N_h}, all positive values), for example \code{c(150, 600, 250)}. \cr\cr
-#' required for all allocation types.
-#' @param S.h vector of stratum unit standard deviations (positive values same length as \code{N.h}) (\eqn{S_h}). \cr\cr
-#' required for the following allocation types: Neyman, and optimal, and \code{NULL} otherwise.
-#' @param c.h vector of cost per unit in stratum h (positive values same length as \code{N.h}) (\eqn{c_h}). \cr\cr
-#' required for the optimal allocation only, and \code{NULL} otherwise.
+#' @param allocation type of allocation, must be one of \code{"proportional"},
+#'   \code{"power"}, \code{"neyman"}, or \code{"optimal"}.
+#' @param n.samp total sample size to be allocated (positive integer of
+#'   length 1). \cr\cr
+#'   required for the following allocation types: proportional, power, and
+#'   Neyman, and \code{NULL} otherwise.
+#' @param N.h vector of population stratum sizes (\eqn{N_h}, all positive
+#'   values), for example \code{c(150, 600, 250)}. \cr\cr
+#'   required for all allocation types.
+#' @param S.h vector of stratum unit standard deviations (positive values same
+#'   length as \code{N.h}) (\eqn{S_h}). \cr\cr
+#'   required for the following allocation types: Neyman, and optimal, and
+#' \code{NULL} otherwise.
+#' @param c.h vector of cost per unit in stratum h (positive values same length
+#'   as \code{N.h}) (\eqn{c_h}). \cr\cr
+#'   required for the optimal allocation only, and \code{NULL} otherwise.
 #' @param cost total variable cost (positive value) \eqn{(C - c_0)}. \cr\cr
-#' required for the cost-constrained optimal allocation only, and \code{NULL} otherwise.
-#' @param variance fixed variance target for estimated mean (positive value) (\eqn{V_0}). \cr\cr
-#' required for the precision-constrained optimal allocation only, and \code{NULL} otherwise.
-#' @param power power value for power allocation (\eqn{0 \le \alpha \le 1}). \cr\cr
-#' required for the power allocation only, and \code{NULL} otherwise.
-#' @param lbound minimum stratum-level sample size (positive integer of length 1). Default value is 2. If N.h < lbound for a stratum, the sample size will be limited to N.h.
+#'   required for the cost-constrained optimal allocation only, and \code{NULL}
+#'   otherwise.
+#' @param variance fixed variance target for estimated mean (positive value)
+#'   (\eqn{V_0}). \cr\cr
+#'   required for the precision-constrained optimal allocation only, and
+#' \code{NULL} otherwise.
+#' @param power power value for power allocation
+#'   (\eqn{0 \le \alpha \le 1}). \cr\cr
+#'   required for the power allocation only, and \code{NULL} otherwise.
+#' @param lbound minimum stratum-level sample size (positive integer of
+#'   length 1). Default value is 2. If N.h < lbound for a stratum, the sample
+#'   size will be limited to N.h.
 #' @param outputs
-#' character vector representing whether to output:\cr
+#'   character vector representing whether to output:\cr
 #'  \enumerate{
-#'    \item the raw allocations before accounting for N.h, lbound, and n.samp if needed \[\code{"raw"}\],
-#'    \item the continuous version after accounting for the above \[\code{"adjusted"}\], and/or
+#'    \item the raw allocations before accounting for N.h, lbound, and n.samp if
+#'      needed \[\code{"raw"}\],
+#'    \item the continuous version after accounting for the above
+#'      \[\code{"adjusted"}\], and/or
 #'    \item the rounded version of the above \[\code{"rounded"}\]
 #'  }
-#'  Default is to only return the final rounded version \[\code{"rounded"}\]. \cr
-#'  If one version is requested, the result will be a numeric vector. Otherwise, the result will be a named list matching the requested outputs.
+#'   Default is to only return the final rounded version
+#'  \[\code{"rounded"}\]. \cr
+#'   If one version is requested, the result will be a numeric vector.
+#'   Otherwise, the result will be a named list matching the requested outputs.
 #' @return If one output type is requested, a numeric vector of allocations.
-#' If multiple output types are requested, a named list containing the requested
-#' allocation vectors.
+#'   If multiple output types are requested, a named list containing the
+#'   requested allocation vectors.
 #' @export
 #' @examples
 #' # The first step is getting a frame summary
@@ -101,7 +130,15 @@
 #'
 #' # Example of Neyman allocation with a lower bound of 5
 #' ipeds_summary |>
-#'   transform(n = allocate("neyman", N.h = N, n.samp = 500, S.h = SD_ENRTOT, lbound = 5))
+#'   transform(
+#'     n = allocate(
+#'       "neyman",
+#'       N.h = N,
+#'       n.samp = 500,
+#'       S.h = SD_ENRTOT,
+#'       lbound = 5
+#'     )
+#'   )
 
 allocate <- function(
   allocation,
@@ -165,7 +202,11 @@ allocate <- function(
     if (isTRUE(res)) {
       return(problems)
     }
-    .addProblem(parameter, paste0(condition, " (", res, ")"), problems = problems)
+    .addProblem(
+      parameter,
+      paste0(condition, " (", res, ")"),
+      problems = problems
+    )
   }
 
   .condition <- paste0('must be specified for allocation=="', allocation, '"')
@@ -175,7 +216,12 @@ allocate <- function(
   } else if (
     !allocation %in% c("proportional", "power", "neyman") & !is.null(n.samp)
   ) {
-    warning('The n.samp parameter is not used for allocation="', allocation, '" and was ignored.', call. = FALSE)
+    warning(
+      'The n.samp parameter is not used for allocation="',
+      allocation,
+      '" and was ignored.',
+      call. = FALSE
+    )
   }
   # N.h parameter
   if (
@@ -189,19 +235,34 @@ allocate <- function(
   if (allocation %in% c("neyman", "optimal") & is.null(S.h)) {
     .problems <- .addProblem(parameter = "S.h", condition = .condition)
   } else if (!allocation %in% c("neyman", "optimal") & !is.null(S.h)) {
-    warning('The S.h parameter is not used for allocation="', allocation, '" and was ignored.', call. = FALSE)
+    warning(
+      'The S.h parameter is not used for allocation="',
+      allocation,
+      '" and was ignored.',
+      call. = FALSE
+    )
   }
   # c.h parameter
   if (allocation %in% c("optimal") & is.null(c.h)) {
     .problems <- .addProblem(parameter = "c.h", condition = .condition)
   } else if (!allocation %in% c("optimal") & !is.null(c.h)) {
-    warning('The c.h parameter is not used for allocation="', allocation, '" and was ignored.', call. = FALSE)
+    warning(
+      'The c.h parameter is not used for allocation="',
+      allocation,
+      '" and was ignored.',
+      call. = FALSE
+    )
   }
   # power parameter
   if (allocation %in% c("power") & is.null(power)) {
     .problems <- .addProblem(parameter = "power", condition = .condition)
   } else if (!allocation %in% c("power") & !is.null(power)) {
-    warning('The power parameter is not used for allocation="', allocation, '" and was ignored.', call. = FALSE)
+    warning(
+      'The power parameter is not used for allocation="',
+      allocation,
+      '" and was ignored.',
+      call. = FALSE
+    )
   }
   # optimal allocation: only 1 of cost or variance should be provided
   if (allocation == "optimal" & sum(is.null(cost), is.null(variance)) != 1) {
@@ -217,10 +278,20 @@ allocate <- function(
     !allocation %in% c("optimal") & !(is.null(cost) & is.null(variance))
   ) {
     if (!is.null(cost)) {
-      warning('The cost parameter is not used for allocation="', allocation, '" and was ignored.', call. = FALSE)
+      warning(
+        'The cost parameter is not used for allocation="',
+        allocation,
+        '" and was ignored.',
+        call. = FALSE
+      )
     }
     if (!is.null(variance)) {
-      warning('The variance parameter is not used for allocation="', allocation, '" and was ignored.', call. = FALSE)
+      warning(
+        'The variance parameter is not used for allocation="',
+        allocation,
+        '" and was ignored.',
+        call. = FALSE
+      )
     }
   }
 
@@ -230,40 +301,75 @@ allocate <- function(
   # n.samp
   .condition <- "must be a positive integer of length 1"
   if (!is.null(n.samp) & allocation %in% c("proportional", "power", "neyman")) {
-    .problems <- .checkParam("n.samp", checkmate::check_int(n.samp, lower = 1), .condition)
+    .problems <- .checkParam(
+      "n.samp",
+      checkmate::check_int(n.samp, lower = 1),
+      .condition
+    )
   }
-  .problems <- .checkParam("lbound", checkmate::check_int(lbound, lower = 1), .condition)
+  .problems <- .checkParam(
+    "lbound",
+    checkmate::check_int(lbound, lower = 1),
+    .condition
+  )
 
   .condition <- "must be a vector of positive values (integers or non-integers)"
   if (!is.null(N.h)) {
-    .problems <- .checkParam("N.h", check_positive_numeric(N.h, min.len = 1), .condition)
+    .problems <- .checkParam(
+      "N.h",
+      check_positive_numeric(N.h, min.len = 1),
+      .condition
+    )
   }
   .condition <- paste0(.condition, " that are the same length as N.h")
   if (!is.null(S.h) & allocation %in% c("neyman", "optimal")) {
-    .problems <- .checkParam("S.h", check_positive_numeric(S.h, len = length(N.h)), .condition)
+    .problems <- .checkParam(
+      "S.h",
+      check_positive_numeric(S.h, len = length(N.h)),
+      .condition
+    )
   }
   if (!is.null(c.h) & allocation %in% c("optimal")) {
-    .problems <- .checkParam("c.h", check_positive_numeric(c.h, len = length(N.h)), .condition)
+    .problems <- .checkParam(
+      "c.h",
+      check_positive_numeric(c.h, len = length(N.h)),
+      .condition
+    )
   }
 
   .condition <- "must be a positive value (integer or non-integer)"
   if (!is.null(cost) & allocation %in% "optimal") {
-    .problems <- .checkParam("cost", check_positive_numeric(cost, len = 1), .condition)
+    .problems <- .checkParam(
+      "cost",
+      check_positive_numeric(cost, len = 1),
+      .condition
+    )
   }
   if (allocation == "optimal" & !is.null(variance)) {
-    .problems <- .checkParam("variance", check_positive_numeric(variance, len = 1), .condition)
+    .problems <- .checkParam(
+      "variance",
+      check_positive_numeric(variance, len = 1),
+      .condition
+    )
   }
 
   .condition <- "must be a positive value between 0 and 1, inclusive"
   if (allocation == "power" & !is.null(power)) {
-    .problems <- .checkParam("power", checkmate::check_number(power, lower = 0, upper = 1), .condition)
+    .problems <- .checkParam(
+      "power",
+      checkmate::check_number(power, lower = 0, upper = 1),
+      .condition
+    )
   }
 
   if (allocation %in% c("proportional", "power", "neyman")) {
     if (!(is.null(lbound) | is.null(N.h) | is.null(n.samp))) {
       if (length(.problems) == 0) {
         if (sum(pmin(rep(lbound, length(N.h)), N.h)) > n.samp) {
-          .problems <- c(.problems, "The requested sample size (n.samp) is too small to satisfy the lower-bound requirements across all strata.")
+          .problems <- c(
+            .problems,
+            "The requested sample size (n.samp) is too small to satisfy the lower-bound requirements across all strata."
+          )
         }
       }
     }
@@ -275,7 +381,10 @@ allocate <- function(
         .problems <- c(
           .problems,
           paste0(
-            "sum(N.h) is less than n.samp (", sum(N.h), " < ", n.samp,
+            "sum(N.h) is less than n.samp (",
+            sum(N.h),
+            " < ",
+            n.samp,
             "); the sample size cannot exceed the total number of units."
           )
         )
@@ -297,7 +406,9 @@ allocate <- function(
   if (allocation %in% c("proportional", "power", "neyman", "optimal")) {
     if (!is.null(N.h) & length(.problems) == 0) {
       if (any(lbound > N.h)) {
-        message("lbound is greater than N.h in at least one stratum; those strata will take all of their units.")
+        message(
+          "lbound is greater than N.h in at least one stratum; those strata will take all of their units."
+        )
       }
     }
   }
@@ -336,7 +447,10 @@ allocate <- function(
       remaining <- n.samp - sum(alloc[fixed])
 
       if (sum(weights[active]) <= 0) {
-        rlang::abort("Cannot distribute the remaining sample: the stratum weights sum to 0 or less.", .internal = TRUE)
+        rlang::abort(
+          "Cannot distribute the remaining sample: the stratum weights sum to 0 or less.",
+          .internal = TRUE
+        )
       }
 
       proposed <- remaining * weights[active] / sum(weights[active])
@@ -441,7 +555,8 @@ allocate <- function(
       if (denom <= 0) {
         rlang::abort(
           paste0(
-            "No allocation can reach the requested variance (", variance,
+            "No allocation can reach the requested variance (",
+            variance,
             ") once the bounds (lbound and N.h) are applied. Try a larger `variance`."
           ),
           call = .allocate_call
@@ -548,24 +663,36 @@ allocate <- function(
   # Rounding fixed-totals
 
   .round_fixed_total <- function(adjusted_allocations, n.samp, N.h, lbound) {
-    lbound.h <- pmin(rep(lbound, length(N.h)),N.h)
+    lbound.h <- pmin(rep(lbound, length(N.h)), N.h)
 
     # https://stackoverflow.com/questions/32544646/round-vector-of-numerics-to-integer-while-preserving-their-sum
     low_alloc <- floor(adjusted_allocations + 1e-9)
-    indices <- utils::tail(order(adjusted_allocations-low_alloc), round(sum(adjusted_allocations)) - sum(low_alloc))
+    indices <- utils::tail(
+      order(adjusted_allocations - low_alloc),
+      round(sum(adjusted_allocations)) - sum(low_alloc)
+    )
     low_alloc[indices] <- low_alloc[indices] + 1
     rounded_allocations <- as.integer(low_alloc)
 
     if (sum(rounded_allocations) != n.samp) {
-      rlang::abort("Rounded allocation does not sum to n.samp.", .internal = TRUE)
+      rlang::abort(
+        "Rounded allocation does not sum to n.samp.",
+        .internal = TRUE
+      )
     }
 
     if (any(rounded_allocations < lbound.h)) {
-      rlang::abort("Rounded allocation violates effective lower bounds.", .internal = TRUE)
+      rlang::abort(
+        "Rounded allocation violates effective lower bounds.",
+        .internal = TRUE
+      )
     }
 
     if (any(rounded_allocations > N.h)) {
-      rlang::abort("Rounded allocation violates upper bounds.", .internal = TRUE)
+      rlang::abort(
+        "Rounded allocation violates upper bounds.",
+        .internal = TRUE
+      )
     }
 
     return(rounded_allocations)
@@ -587,7 +714,12 @@ allocate <- function(
       N.h
     )
 
-    rounded_allocations <- .round_fixed_total(adjusted_allocations, n.samp, N.h, lbound)
+    rounded_allocations <- .round_fixed_total(
+      adjusted_allocations,
+      n.samp,
+      N.h,
+      lbound
+    )
   } else if (allocation == "power") {
     N.h.powered <- N.h^power
     raw_allocations <- n.samp * N.h.powered / sum(N.h.powered)
@@ -602,7 +734,12 @@ allocate <- function(
       N.h
     )
 
-    rounded_allocations <- .round_fixed_total(adjusted_allocations, n.samp, N.h, lbound)
+    rounded_allocations <- .round_fixed_total(
+      adjusted_allocations,
+      n.samp,
+      N.h,
+      lbound
+    )
   } else if (allocation == "neyman") {
     propNum <- N.h * S.h # Numerator
     propDen <- sum(propNum) # Denominator
@@ -618,7 +755,12 @@ allocate <- function(
       N.h
     )
 
-    rounded_allocations <- .round_fixed_total(adjusted_allocations, n.samp, N.h, lbound)
+    rounded_allocations <- .round_fixed_total(
+      adjusted_allocations,
+      n.samp,
+      N.h,
+      lbound
+    )
   } else if (allocation == "optimal") {
     if (!is.null(cost)) {
       # Cost-constrained

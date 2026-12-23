@@ -7,24 +7,31 @@
 sys(frame, n, curstrat = NULL, outall = FALSE)
 }
 \arguments{
-\item{frame}{a \code{data.frame}, \code{tibble}, or \code{data.table} containing the sampling frame. Must have at least one row.}
+\item{frame}{a \code{data.frame}, \code{tibble}, or \code{data.table} containing the
+sampling frame. Must have at least one row.}
 
-\item{n}{Integer. The desired sample size. Must be less than or equal to the number of rows in \code{frame}.}
+\item{n}{Integer. The desired sample size. Must be less than or equal to the
+number of rows in \code{frame}.}
 
-\item{curstrat}{Character or NULL. Optional stratum name for printing messages.}
+\item{curstrat}{Character or NULL. Optional stratum name for printing
+messages.}
 
-\item{outall}{logical indicator for whether full frame is returned or just the sample}
+\item{outall}{logical indicator for whether full frame is returned or just
+the sample}
 }
 \value{
-An object of the same class as \code{frame} (\code{data.frame}, \code{tibble}, or \code{data.table}) with the original columns plus:
+An object of the same class as \code{frame} (\code{data.frame}, \code{tibble}, or
+\code{data.table}) with the original columns plus:
 \describe{
-\item{SelectionIndicator}{TRUE if selected, FALSE otherwise. Only included if \code{outall = TRUE}.}
+\item{SelectionIndicator}{TRUE if selected, FALSE otherwise. Only included
+if \code{outall = TRUE}.}
 \item{SelectionProbability}{Equal to n / N for all units.}
 \item{SamplingWeight}{Equal to N / n for selected units, NA otherwise.}
 }
 }
 \description{
-Draws a systematic sample of size \code{n} from a data frame. Each unit has an equal probability of being selected.
+Draws a systematic sample of size \code{n} from a data frame. Each unit has an
+equal probability of being selected.
 }
 \details{
 The selection is the same as \code{\link[=sys_pps]{sys_pps()}} with every unit given the same
@@ -35,7 +42,9 @@ start in [1, k + 1).
 \examples{
 
 # Sort by Region, Division, and Pop_Tot, then take a sample
-puma_sorted <- puma_2023[order(puma_2023$Region, puma_2023$Division, puma_2023$Pop_Tot), ]
+puma_sorted <- puma_2023[
+  order(puma_2023$Region, puma_2023$Division, puma_2023$Pop_Tot),
+]
 sys(puma_sorted, n = 50, outall = FALSE)
 
 # Return full dataset with selection indicators
@@ -44,5 +53,6 @@ sys(puma_sorted, n = 50, outall = TRUE)
 
 }
 \references{
-Kalton, G. (1983). \emph{Introduction to Survey Sampling}. SAGE Publications. https://doi.org/10.4135/9781412984683
+Kalton, G. (1983). \emph{Introduction to Survey Sampling}. SAGE
+Publications. https://doi.org/10.4135/9781412984683
 }

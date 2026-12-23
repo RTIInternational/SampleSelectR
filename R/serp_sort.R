@@ -1,19 +1,26 @@
 #' Serpentine sort function
 #'
-#' Sorts the rows in a given data frame in a hierarchical fashion given a list of variables (...)
+#' Sorts the rows in a given data frame in a hierarchical fashion given a list
+#' of variables (...)
 #'
 #' @param .data A data frame. No default.
 #'
-#' @param ... Variables to sort by - must be listed as character variables. No default.
+#' @param ... Variables to sort by - must be listed as character variables. No
+#'   default.
 #'
-#' @param naorder Logical value for whether to put NA values at the end of the sorted data frame. Default value is TRUE and treats
-#'                NA values as the largest values when sorting. A value of FALSE treats NA Values as the smallest values when sorting.
+#' @param naorder Logical value for whether to put NA values at the end of the
+#'   sorted data frame. Default value is TRUE and treats NA values as the
+#'   largest values when sorting. A value of FALSE treats NA Values as the
+#'   smallest values when sorting.
 #'
-#' @param sortID Logical value that indicates whether the sort group information used to implement the sorting should be added to .data.
-#'               By default, sort group is FALSE which means the sort group information is not added to .data. When TRUE, and there are
-#'               k variables to sort by, a set of k-1 sort group variables with names sortSerpj (j=1 to k-1) are added to .data.
+#' @param sortID Logical value that indicates whether the sort group information
+#'   used to implement the sorting should be added to .data. By default, sort
+#'   group is FALSE which means the sort group information is not added to
+#'   .data. When TRUE, and there are k variables to sort by, a set of k-1 sort
+#'   group variables with names sortSerpj (j=1 to k-1) are added to .data.
 #'
-#' @return A copy of .data that is hierarchically sorted and, if specified, includes the sort group variables created for sorting
+#' @return A copy of .data that is hierarchically sorted and, if specified,
+#'   includes the sort group variables created for sorting
 #'
 #' @examples
 #' # Sort counties by Region, then Division, in a serpentine pattern
@@ -37,7 +44,11 @@ serp_sort <- function(.data, ..., naorder = TRUE, sortID = FALSE) {
     checkmate::check_character(vars, min.len = 1, any.missing = FALSE),
     "Specify at least one variable to sort by, as a character string (e.g., serp_sort(df, \"Region\", \"Division\"))."
   )
-  checkmate::assert_names(colnames(.data), must.include = vars, .var.name = "colnames(.data)")
+  checkmate::assert_names(
+    colnames(.data),
+    must.include = vars,
+    .var.name = "colnames(.data)"
+  )
 
   j <- length(vars)
 
@@ -46,7 +57,8 @@ serp_sort <- function(.data, ..., naorder = TRUE, sortID = FALSE) {
     stop_if_invalid(
       checkmate::check_names(colnames(.data), disjunct.from = groupid),
       paste0(
-        "The data already has a column named '", groupid,
+        "The data already has a column named '",
+        groupid,
         "', which is needed for sorting. Rename or remove that column first."
       )
     )
