@@ -2,70 +2,52 @@
 # No/invalid allocation method
 
 test_that("allocate fails when no/invalid allocation method is provided", {
-  expect_error(
-    allocate(),
-    regexp = 'argument "allocation" is missing, with no default'
-  )
-  expect_error(
-    allocate(allocation = "random"),
-    regexp = "'arg' should be one of .proportional., .power., .neyman., .optimal."
-  )
-  expect_error(
-    allocate(N.h = c(10, 20, 30)),
-    regexp = 'argument "allocation" is missing, with no default'
-  )
-  expect_error(
-    allocate(n.h = c(10, 20, 30)),
-    regexp = "unused argument \\(n\\.h = c\\(10, 20, 30\\)\\)"
-  )
+  expect_snapshot(allocate(), error = TRUE)
+  expect_snapshot(allocate(allocation = "random"), error = TRUE)
+  expect_snapshot(allocate(N.h = c(10, 20, 30)), error = TRUE)
+  expect_snapshot(allocate(n.h = c(10, 20, 30)), error = TRUE)
 })
 
 #########
 # Proportional allocation method
 test_that("Proportional - allocate throws error/warning when invalid inputs are provided", {
-  expect_error(
-    allocate("proportional"),
-    regexp = 'argument "N\\.h" is missing, with no default'
-  )
-  expect_error(
-    allocate("proportional", N.h = c(10, 20, 30)),
-    regexp = 'The n\\.samp parameter must be specified for allocation=="proportional"'
-  )
+  expect_snapshot(allocate("proportional"), error = TRUE)
+  expect_snapshot(allocate("proportional", N.h = c(10, 20, 30)), error = TRUE)
 
-  expect_error(
+  expect_snapshot(
     allocate("proportional", N.h = c(10, 20, 30), n.samp = 90),
-    regexp = "sum\\(N\\.h\\) is less than n\\.samp"
+    error = TRUE
   )
 
-  expect_error(
+  expect_snapshot(
     allocate("proportional", N.h = c(10, 20, 30), n.samp = 5),
-    regexp = "The requested sample size \\(n\\.samp\\) is too small to satisfy the lower-bound requirements across all strata"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate("proportional", N.h = numeric(), n.samp = 6),
-    regexp = "The N\\.h parameter must be a vector of positive values \\(integers or non-integers\\)"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate("proportional", N.h = c(0, 10, 20), n.samp = 6),
-    regexp = "The N\\.h parameter must be a vector of positive values \\(integers or non-integers\\)"
+    error = TRUE
   )
 
-  expect_error(
+  expect_snapshot(
     allocate("proportional", N.h = c(-10, 10, 20), n.samp = 6),
-    regexp = "The N\\.h parameter must be a vector of positive values \\(integers or non-integers\\)"
+    error = TRUE
   )
 
-  expect_error(
+  expect_snapshot(
     allocate("proportional", N.h = c(10, 20, 30), n.samp = 0),
-    regexp = "The n\\.samp parameter must be a positive integer of length 1"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate("proportional", N.h = c(10, 20, 30), n.samp = -1),
-    regexp = "The n\\.samp parameter must be a positive integer of length 1"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate("proportional", N.h = c(10, 20, 30), n.samp = c(1, 10)),
-    regexp = "The n\\.samp parameter must be a positive integer of length 1"
+    error = TRUE
   )
 })
 
@@ -153,33 +135,27 @@ test_that("Proportional - does min(rounded_allocations) >= lbound?", {
 # Power allocation method
 
 test_that("Power - allocate throws error/warning when invalid inputs are provided", {
-  expect_error(
-    allocate("power"),
-    regexp = 'argument "N\\.h" is missing, with no default'
-  )
-  expect_error(
-    allocate("power", N.h = c(10, 20, 30)),
-    regexp = 'The n\\.samp parameter must be specified for allocation=="power".*\n.*The power parameter must be specified for allocation=="power"'
-  )
-  expect_error(
+  expect_snapshot(allocate("power"), error = TRUE)
+  expect_snapshot(allocate("power", N.h = c(10, 20, 30)), error = TRUE)
+  expect_snapshot(
     allocate("power", N.h = c(10, 20, 30), n.samp = 90),
-    regexp = 'The power parameter must be specified for allocation=="power"'
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate("power", N.h = c(10, 20, 30), n.samp = 90, power = -0.5),
-    regexp = "The power parameter must be a positive value between 0 and 1, inclusive"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate("power", N.h = c(10, 20, 30), n.samp = 90, power = 2),
-    regexp = "The power parameter must be a positive value between 0 and 1, inclusive"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate("power", N.h = c(10, 20, 30), n.samp = 90, power = 0.5),
-    regexp = "sum\\(N\\.h\\) is less than n\\.samp"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate("power", N.h = c(10, 20, 30), n.samp = 5, power = 0.5),
-    regexp = "The requested sample size \\(n\\.samp\\) is too small to satisfy the lower-bound requirements across all strata."
+    error = TRUE
   )
 })
 
@@ -271,43 +247,37 @@ test_that("Power - does min(rounded_allocations) >= lbound?", {
 # Neyman allocation method
 
 test_that("Neyman - allocate throws error/warning when invalid inputs are provided", {
-  expect_error(
-    allocate("neyman"),
-    regexp = 'argument "N\\.h" is missing, with no default'
-  )
-  expect_error(
-    allocate("neyman", N.h = c(10, 20, 30)),
-    regexp = 'The n\\.samp parameter must be specified for allocation=="neyman".*\n.*The S\\.h parameter must be specified for allocation=="neyman"'
-  )
-  expect_error(
+  expect_snapshot(allocate("neyman"), error = TRUE)
+  expect_snapshot(allocate("neyman", N.h = c(10, 20, 30)), error = TRUE)
+  expect_snapshot(
     allocate("neyman", N.h = c(10, 20, 30), n.samp = 90),
-    regexp = 'The S\\.h parameter must be specified for allocation=="neyman"'
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate("neyman", N.h = c(10, 20, 30), n.samp = 90, S.h = 0.5),
-    regexp = "The S\\.h parameter must be a vector of positive values \\(integers or non-integers\\) that are the same length as N\\.h"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate("neyman", N.h = c(10, 20), n.samp = 90, S.h = c(-0.5, 1.5)),
-    regexp = "The S\\.h parameter must be a vector of positive values \\(integers or non-integers\\) that are the same length as N\\.h"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate("neyman", N.h = c(10, 20, 30), n.samp = 90, S.h = c(0, 1, 2)),
-    regexp = "The S\\.h parameter must be a vector of positive values \\(integers or non-integers\\) that are the same length as N\\.h"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate(
       "neyman",
       N.h = c(10, 20, 30),
       n.samp = 90,
       S.h = c(0.5, 1.5, 2.5)
     ),
-    regexp = "sum\\(N\\.h\\) is less than n\\.samp"
+    error = TRUE
   )
 
-  expect_error(
+  expect_snapshot(
     allocate("neyman", N.h = c(20, 30), n.samp = 3, S.h = c(1, 2)),
-    regexp = "The requested sample size \\(n\\.samp\\) is too small to satisfy the lower-bound requirements across all strata"
+    error = TRUE
   )
 })
 
@@ -417,28 +387,22 @@ test_that("Neyman - does min(rounded_allocations) >= lbound?", {
 # Optimal (cost) allocation method
 
 test_that("Optimal (cost) - allocate throws error/warning when invalid inputs are provided", {
-  expect_error(
-    allocate("optimal"),
-    regexp = 'argument "N\\.h" is missing, with no default'
-  )
-  expect_error(
-    allocate("optimal", N.h = c(10, 20, 30)),
-    regexp = 'The S\\.h parameter must be specified for allocation=="optimal".*\n.*The c\\.h parameter must be specified for allocation=="optimal".*\n.*Exactly one of the cost and variance parameters should be supplied for allocation=="optimal"'
-  )
-  expect_error(
+  expect_snapshot(allocate("optimal"), error = TRUE)
+  expect_snapshot(allocate("optimal", N.h = c(10, 20, 30)), error = TRUE)
+  expect_snapshot(
     allocate("optimal", N.h = c(10, 20, 30), c.h = c(3, 2, 1)),
-    regexp = 'The S\\.h parameter must be specified for allocation=="optimal".*\n.*Exactly one of the cost and variance parameters should be supplied for allocation=="optimal"'
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate(
       "optimal",
       N.h = c(10, 20, 30),
       c.h = c(3, 2, 1),
       S.h = c(0.5, 1, 1.5)
     ),
-    regexp = 'Exactly one of the cost and variance parameters should be supplied for allocation=="optimal"'
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate(
       "optimal",
       N.h = c(10, 20, 30),
@@ -447,9 +411,9 @@ test_that("Optimal (cost) - allocate throws error/warning when invalid inputs ar
       cost = 100,
       variance = 5
     ),
-    regexp = 'Exactly one of the cost and variance parameters should be supplied for allocation=="optimal"'
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate(
       "optimal",
       N.h = c(10, 20, 30),
@@ -457,9 +421,9 @@ test_that("Optimal (cost) - allocate throws error/warning when invalid inputs ar
       S.h = c(0.5, 1, 1.5),
       cost = 0
     ),
-    regexp = "The cost parameter must be a positive value \\(integer or non-integer\\)"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate(
       "optimal",
       N.h = c(10, 20, 30),
@@ -467,9 +431,9 @@ test_that("Optimal (cost) - allocate throws error/warning when invalid inputs ar
       S.h = c(0.5, 1, 1.5),
       cost = c(100, 50)
     ),
-    regexp = "The cost parameter must be a positive value \\(integer or non-integer\\)"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate(
       "optimal",
       N.h = c(10, 20, 30),
@@ -477,9 +441,9 @@ test_that("Optimal (cost) - allocate throws error/warning when invalid inputs ar
       S.h = c(0.5, 1, 1.5),
       cost = 100
     ),
-    regexp = "The c\\.h parameter must be a vector of positive values \\(integers or non-integers\\) that are the same length as N.h"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate(
       "optimal",
       N.h = c(10, 20, 30),
@@ -487,7 +451,7 @@ test_that("Optimal (cost) - allocate throws error/warning when invalid inputs ar
       S.h = c(0.5, 1, 1.5),
       cost = 100
     ),
-    regexp = "The c\\.h parameter must be a vector of positive values \\(integers or non-integers\\) that are the same length as N.h"
+    error = TRUE
   )
 })
 
@@ -573,7 +537,7 @@ test_that("Optimal (cost) - does min(rounded_allocations) >= lbound?", {
     12
   )
 
-  expect_error(
+  expect_snapshot(
     allocate(
       "optimal",
       N.h = c(100, 75, 150),
@@ -581,7 +545,7 @@ test_that("Optimal (cost) - does min(rounded_allocations) >= lbound?", {
       c.h = c(1, 4, 4),
       cost = 5
     ),
-    regexp = "The specified cost limit is too small to satisfy the minimum required allocation across strata"
+    error = TRUE
   )
 })
 
@@ -590,28 +554,22 @@ test_that("Optimal (cost) - does min(rounded_allocations) >= lbound?", {
 # Optimal (variance) allocation method
 
 test_that("Optimal (variance) - allocate throws error/warning when invalid inputs are provided", {
-  expect_error(
-    allocate("optimal"),
-    regexp = 'argument "N\\.h" is missing, with no default'
-  )
-  expect_error(
-    allocate("optimal", N.h = c(10, 20, 30)),
-    regexp = 'The S\\.h parameter must be specified for allocation=="optimal".*\n.*The c\\.h parameter must be specified for allocation=="optimal".*\n.*Exactly one of the cost and variance parameters should be supplied for allocation=="optimal"'
-  )
-  expect_error(
+  expect_snapshot(allocate("optimal"), error = TRUE)
+  expect_snapshot(allocate("optimal", N.h = c(10, 20, 30)), error = TRUE)
+  expect_snapshot(
     allocate("optimal", N.h = c(10, 20, 30), c.h = c(3, 2, 1)),
-    regexp = 'The S\\.h parameter must be specified for allocation=="optimal".*\n.*Exactly one of the cost and variance parameters should be supplied for allocation=="optimal"'
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate(
       "optimal",
       N.h = c(10, 20, 30),
       c.h = c(3, 2, 1),
       S.h = c(0.5, 1, 1.5)
     ),
-    regexp = 'Exactly one of the cost and variance parameters should be supplied for allocation=="optimal"'
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate(
       "optimal",
       N.h = c(10, 20, 30),
@@ -620,9 +578,9 @@ test_that("Optimal (variance) - allocate throws error/warning when invalid input
       cost = 100,
       variance = 5
     ),
-    regexp = 'Exactly one of the cost and variance parameters should be supplied for allocation=="optimal"'
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate(
       "optimal",
       N.h = c(10, 20, 30),
@@ -630,9 +588,9 @@ test_that("Optimal (variance) - allocate throws error/warning when invalid input
       S.h = c(0.5, 1, 1.5),
       variance = 0
     ),
-    regexp = "The variance parameter must be a positive value \\(integer or non-integer\\)"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate(
       "optimal",
       N.h = c(10, 20, 30),
@@ -640,9 +598,9 @@ test_that("Optimal (variance) - allocate throws error/warning when invalid input
       S.h = c(0.5, 1, 1.5),
       variance = c(100, 50)
     ),
-    regexp = "The variance parameter must be a positive value \\(integer or non-integer\\)"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate(
       "optimal",
       N.h = c(10, 20, 30),
@@ -650,9 +608,9 @@ test_that("Optimal (variance) - allocate throws error/warning when invalid input
       S.h = c(0.5, 1, 1.5),
       variance = 100
     ),
-    regexp = "The c\\.h parameter must be a vector of positive values \\(integers or non-integers\\) that are the same length as N.h"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate(
       "optimal",
       N.h = c(10, 20, 30),
@@ -660,7 +618,7 @@ test_that("Optimal (variance) - allocate throws error/warning when invalid input
       S.h = c(0.5, 1, 1.5),
       variance = 100
     ),
-    regexp = "The c\\.h parameter must be a vector of positive values \\(integers or non-integers\\) that are the same length as N.h"
+    error = TRUE
   )
 })
 
@@ -679,8 +637,8 @@ test_that("Optimal (variance) - rounded allocation meets variance target", {
     variance = 1
   )
   expect_lte(smv(r, c(36, 64), c(9, 9)), 1)
-  expect_true(all(r <= c(36, 64)))
-  expect_true(all(r >= 2))
+  expect_all_true(r <= c(36, 64))
+  expect_gte(min(r), 2)
 
   r <- allocate(
     "optimal",
@@ -690,8 +648,8 @@ test_that("Optimal (variance) - rounded allocation meets variance target", {
     variance = 3.5
   )
   expect_lte(smv(r, c(100, 64, 144), c(49, 36, 64)), 3.5)
-  expect_true(all(r <= c(100, 64, 144)))
-  expect_true(all(r >= 2))
+  expect_all_true(r <= c(100, 64, 144))
+  expect_gte(min(r), 2)
 })
 
 
@@ -716,15 +674,14 @@ test_that("Optimal (variance) - does min(rounded_allocations) >= lbound?", {
     )),
     2
   )
-  expect_warning(
+  expect_snapshot(
     result <- allocate(
       "optimal",
       N.h = c(100, 75, 150),
       S.h = c(1, 1, 1.5),
       c.h = c(1, 4, 4),
       variance = 5
-    ),
-    regexp = "lower-bound allocation already satisfies"
+    )
   )
   expect_gte(min(result), 2)
 })
@@ -734,7 +691,6 @@ test_that("Optimal (variance) - does min(rounded_allocations) >= lbound?", {
 # outputs parameter tests
 test_that("outputs = 'rounded' (default) returns a bare integer vector", {
   x <- allocate("proportional", N.h = c(20, 30, 40), n.samp = 9)
-  expect_false(is.list(x))
   expect_length(x, 3)
   expect_type(x, "integer")
 })
@@ -746,7 +702,6 @@ test_that("outputs = 'raw' returns a bare numeric vector", {
     n.samp = 9,
     outputs = "raw"
   )
-  expect_false(is.list(x))
   expect_length(x, 3)
   expect_type(x, "double")
 })
@@ -778,9 +733,9 @@ test_that("outputs = c('adjusted','rounded') returns a two-element named list", 
 })
 
 test_that("outputs with invalid value errors", {
-  expect_error(
+  expect_snapshot(
     allocate("proportional", N.h = c(20, 30, 40), n.samp = 9, outputs = "foo"),
-    regexp = "'arg' should be one of"
+    error = TRUE
   )
 })
 
@@ -790,7 +745,7 @@ test_that("outputs with invalid value errors", {
 test_that("Rounded allocations never exceed N.h", {
   # Capacity-limited proportional (n.samp equals sum(N.h))
   r <- allocate("proportional", N.h = c(4, 4, 16), n.samp = 20)
-  expect_true(all(r <= c(4, 4, 16)))
+  expect_all_true(r <= c(4, 4, 16))
   expect_equal(sum(r), 20)
 
   # Capacity-limited Neyman with a stratum forced against its cap
@@ -801,12 +756,12 @@ test_that("Rounded allocations never exceed N.h", {
     S.h = c(5, 15, 2.5),
     lbound = 1
   )
-  expect_true(all(r <= c(25, 50, 100)))
+  expect_all_true(r <= c(25, 50, 100))
   expect_equal(sum(r), 99)
 
   # Capacity-limited Power
   r <- allocate("power", N.h = c(4, 4, 16), n.samp = 20, power = 0.5)
-  expect_true(all(r <= c(4, 4, 16)))
+  expect_all_true(r <= c(4, 4, 16))
   expect_equal(sum(r), 20)
 })
 
@@ -839,64 +794,71 @@ test_that("lbound == N.h in one stratum is handled", {
   r <- allocate("proportional", N.h = c(5, 20, 30), n.samp = 15, lbound = 5)
   expect_equal(r[1], 5L)
   expect_equal(sum(r), 15)
-  expect_true(all(r <= c(5, 20, 30)))
-  expect_true(all(r >= 5))
+  expect_all_true(r <= c(5, 20, 30))
+  expect_gte(min(r), 5)
 })
 
 
 #####
 # Irrelevant-parameter warnings
 test_that("Irrelevant parameters trigger warnings", {
-  expect_warning(
-    allocate("proportional", N.h = c(10, 20), n.samp = 5, S.h = c(1, 2)),
-    regexp = "S\\.h parameter is not used for allocation=.* and was ignored"
-  )
-  expect_warning(
-    allocate("neyman", N.h = c(10, 20), n.samp = 5, S.h = c(1, 2), power = 0.5),
-    regexp = "power parameter is not used for allocation=.* and was ignored"
-  )
-  expect_warning(
-    allocate("proportional", N.h = c(10, 20), n.samp = 5, cost = 100),
-    regexp = "cost parameter is not used for allocation=.* and was ignored"
-  )
+  expect_snapshot(allocate(
+    "proportional",
+    N.h = c(10, 20),
+    n.samp = 5,
+    S.h = c(1, 2)
+  ))
+  expect_snapshot(allocate(
+    "neyman",
+    N.h = c(10, 20),
+    n.samp = 5,
+    S.h = c(1, 2),
+    power = 0.5
+  ))
+  expect_snapshot(allocate(
+    "proportional",
+    N.h = c(10, 20),
+    n.samp = 5,
+    cost = 100
+  ))
 })
 
 
 #####
 # checkmate-based argument checks
 test_that("Invalid argument errors include what is wrong", {
-  expect_error(
+  expect_snapshot(
     allocate("proportional", N.h = c(10, 20, 30), n.samp = 2.5),
-    "The n\\.samp parameter must be a positive integer of length 1 \\(Must be of type 'single integerish value'"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate("proportional", N.h = c(10, 0, 30), n.samp = 6),
-    "The N\\.h parameter must be a vector of positive values.*\\(Element 2 is not > 0\\)"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate("neyman", N.h = c(10, 20, 30), n.samp = 9, S.h = c(1, 2)),
-    "The S\\.h parameter .*same length as N\\.h \\(Must have length 3, but has length 2\\)"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate("power", N.h = c(10, 20, 30), n.samp = 9, power = 2),
-    "between 0 and 1, inclusive \\(Element 1 is not <= 1\\)"
+    error = TRUE
   )
 })
 
 test_that("Missing values in inputs give a clear error", {
-  expect_error(
+  expect_snapshot(
     allocate("proportional", N.h = c(10, NA, 30), n.samp = 6),
-    "The N\\.h parameter must be a vector of positive values.*missing values"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate("proportional", N.h = c(10, 20, 30), n.samp = NA),
-    "The n\\.samp parameter must be a positive integer of length 1"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate("proportional", N.h = c(10, 20, 30), n.samp = 9, lbound = NA),
-    "The lbound parameter must be a positive integer of length 1"
+    error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     allocate(
       "optimal",
       N.h = c(10, 20, 30),
@@ -904,21 +866,20 @@ test_that("Missing values in inputs give a clear error", {
       c.h = c(1, 1, 1),
       cost = NA_real_
     ),
-    "The cost parameter must be a positive value"
+    error = TRUE
   )
 })
 
 test_that("Several invalid arguments are all reported", {
-  expect_error(
+  expect_snapshot(
     allocate("neyman", N.h = c(10, 20, 30), n.samp = 0, S.h = c(1, -1, 1)),
-    "The n\\.samp parameter.*.*\n.*The S\\.h parameter"
+    error = TRUE
   )
 })
 
 test_that("allocate errors name allocate() and lead with the allocation", {
-  err <- expect_error(
+  expect_snapshot(
     allocate("neyman", N.h = c(10, 20, 30), n.samp = 90, S.h = c(1, 1, 1)),
-    'Cannot compute allocation="neyman" with these inputs:.*sum\\(N\\.h\\) is less than n\\.samp \\(60 < 90\\)'
+    error = TRUE
   )
-  expect_equal(rlang::call_name(conditionCall(err)), "allocate")
 })

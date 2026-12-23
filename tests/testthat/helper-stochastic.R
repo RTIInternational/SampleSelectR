@@ -19,5 +19,5 @@ expect_hits_near <- function(hits, expected) {
 # Check that every draw selects each row floor(expected) or ceiling(expected)
 # times
 expect_hits_in_range <- function(hits, expected) {
-  expect_true(all(hits >= floor(expected) & hits <= ceiling(expected)))
+  expect_all_true(c(hits >= floor(expected) & hits <= ceiling(expected)))
 }
