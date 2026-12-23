@@ -271,7 +271,15 @@ ipeds_summary |>
 
 # Example of Neyman allocation with a lower bound of 5
 ipeds_summary |>
-  transform(n = allocate("neyman", N.h = N, n.samp = 500, S.h = SD_ENRTOT, lbound = 5))
+  transform(
+    n = allocate(
+      "neyman",
+      N.h = N,
+      n.samp = 500,
+      S.h = SD_ENRTOT,
+      lbound = 5
+    )
+  )
 #> Sample allocation of 500 using neyman with the relevant inputs:
 #>   N.h = 7, 299, 971, 851, 468, 1467, 633, 216, 870, 132
 #>   S.h = 1680.11385668608, 11800.2993217881, 5956.31998862919, 7536.59885863143, 5830.00927558341, 7293.44943657165, 11149.0070418081, 14783.8369003426, 7641.36426053871, 2981.44889034106

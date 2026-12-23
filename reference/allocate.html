@@ -64,90 +64,119 @@
 
 
 <dl><dt id="arg-allocation">allocation<a class="anchor" aria-label="anchor" href="#arg-allocation"></a></dt>
-<dd><p>type of allocation, must be one of <code>"proportional"</code>, <code>"power"</code>, <code>"neyman"</code>, or <code>"optimal"</code>.</p></dd>
+<dd><p>type of allocation, must be one of <code>"proportional"</code>,
+<code>"power"</code>, <code>"neyman"</code>, or <code>"optimal"</code>.</p></dd>
 
 
 <dt id="arg-n-h">N.h<a class="anchor" aria-label="anchor" href="#arg-n-h"></a></dt>
-<dd><p>vector of population stratum sizes (\(N_h\), all positive values), for example <code>c(150, 600, 250)</code>. <br><br>
+<dd><p>vector of population stratum sizes (\(N_h\), all positive
+values), for example <code>c(150, 600, 250)</code>. <br><br>
 required for all allocation types.</p></dd>
 
 
 <dt id="arg-n-samp">n.samp<a class="anchor" aria-label="anchor" href="#arg-n-samp"></a></dt>
-<dd><p>total sample size to be allocated (positive integer of length 1). <br><br>
-required for the following allocation types: proportional, power, and Neyman, and <code>NULL</code> otherwise.</p></dd>
+<dd><p>total sample size to be allocated (positive integer of
+length 1). <br><br>
+required for the following allocation types: proportional, power, and
+Neyman, and <code>NULL</code> otherwise.</p></dd>
 
 
 <dt id="arg-s-h">S.h<a class="anchor" aria-label="anchor" href="#arg-s-h"></a></dt>
-<dd><p>vector of stratum unit standard deviations (positive values same length as <code>N.h</code>) (\(S_h\)). <br><br>
-required for the following allocation types: Neyman, and optimal, and <code>NULL</code> otherwise.</p></dd>
+<dd><p>vector of stratum unit standard deviations (positive values same
+length as <code>N.h</code>) (\(S_h\)). <br><br>
+required for the following allocation types: Neyman, and optimal, and
+<code>NULL</code> otherwise.</p></dd>
 
 
 <dt id="arg-c-h">c.h<a class="anchor" aria-label="anchor" href="#arg-c-h"></a></dt>
-<dd><p>vector of cost per unit in stratum h (positive values same length as <code>N.h</code>) (\(c_h\)). <br><br>
+<dd><p>vector of cost per unit in stratum h (positive values same length
+as <code>N.h</code>) (\(c_h\)). <br><br>
 required for the optimal allocation only, and <code>NULL</code> otherwise.</p></dd>
 
 
 <dt id="arg-cost">cost<a class="anchor" aria-label="anchor" href="#arg-cost"></a></dt>
 <dd><p>total variable cost (positive value) \((C - c_0)\). <br><br>
-required for the cost-constrained optimal allocation only, and <code>NULL</code> otherwise.</p></dd>
+required for the cost-constrained optimal allocation only, and <code>NULL</code>
+otherwise.</p></dd>
 
 
 <dt id="arg-variance">variance<a class="anchor" aria-label="anchor" href="#arg-variance"></a></dt>
-<dd><p>fixed variance target for estimated mean (positive value) (\(V_0\)). <br><br>
-required for the precision-constrained optimal allocation only, and <code>NULL</code> otherwise.</p></dd>
+<dd><p>fixed variance target for estimated mean (positive value)
+(\(V_0\)). <br><br>
+required for the precision-constrained optimal allocation only, and
+<code>NULL</code> otherwise.</p></dd>
 
 
 <dt id="arg-power">power<a class="anchor" aria-label="anchor" href="#arg-power"></a></dt>
-<dd><p>power value for power allocation (\(0 \le \alpha \le 1\)). <br><br>
+<dd><p>power value for power allocation
+(\(0 \le \alpha \le 1\)). <br><br>
 required for the power allocation only, and <code>NULL</code> otherwise.</p></dd>
 
 
 <dt id="arg-lbound">lbound<a class="anchor" aria-label="anchor" href="#arg-lbound"></a></dt>
-<dd><p>minimum stratum-level sample size (positive integer of length 1). Default value is 2. If N.h &lt; lbound for a stratum, the sample size will be limited to N.h.</p></dd>
+<dd><p>minimum stratum-level sample size (positive integer of
+length 1). Default value is 2. If N.h &lt; lbound for a stratum, the sample
+size will be limited to N.h.</p></dd>
 
 
 <dt id="arg-outputs">outputs<a class="anchor" aria-label="anchor" href="#arg-outputs"></a></dt>
-<dd><p>character vector representing whether to output:<br></p><ol><li><p>the raw allocations before accounting for N.h, lbound, and n.samp if needed [<code>"raw"</code>],</p></li>
-<li><p>the continuous version after accounting for the above [<code>"adjusted"</code>], and/or</p></li>
+<dd><p>character vector representing whether to output:<br></p><ol><li><p>the raw allocations before accounting for N.h, lbound, and n.samp if
+needed [<code>"raw"</code>],</p></li>
+<li><p>the continuous version after accounting for the above
+[<code>"adjusted"</code>], and/or</p></li>
 <li><p>the rounded version of the above [<code>"rounded"</code>]</p></li>
-</ol><p>Default is to only return the final rounded version [<code>"rounded"</code>]. <br>
-If one version is requested, the result will be a numeric vector. Otherwise, the result will be a named list matching the requested outputs.</p></dd>
+</ol><p>Default is to only return the final rounded version
+[<code>"rounded"</code>]. <br>
+If one version is requested, the result will be a numeric vector.
+Otherwise, the result will be a named list matching the requested outputs.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>If one output type is requested, a numeric vector of allocations.
-If multiple output types are requested, a named list containing the requested
-allocation vectors.</p>
+If multiple output types are requested, a named list containing the
+requested allocation vectors.</p>
     </div>
     <div class="section level2">
     <h2 id="method">Method<a class="anchor" aria-label="anchor" href="#method"></a></h2>
 
 
-<p>The <em>allocate</em> function allocates a sample size <em>n</em> on <em>H</em> strata using one of the following allocation methods:</p><ol><li><p>Proportional allocation [<code>n.samp, N.h, allocation = "proportional"</code>]
+<p>The <em>allocate</em> function allocates a sample size <em>n</em> on <em>H</em>
+strata using one of the following allocation methods:</p><ol><li><p>Proportional allocation
+[<code>n.samp, N.h, allocation = "proportional"</code>]
 $$n_h = n \times \frac{N_h}{\sum\limits_{h=1}^H N_h}$$
 where <br>
-\(n\): total sample size to be allocated (function input is <code>n.samp</code>), and <br>
-\(N_h\): population size of stratum <em>h</em> (function input is <code>N.h</code>).</p></li>
+\(n\): total sample size to be allocated (function input is
+<code>n.samp</code>), and <br>
+\(N_h\): population size of stratum <em>h</em> (function input is
+<code>N.h</code>).</p></li>
 <li><p>Power allocation [<code>n.samp, N.h, power, allocation = "power"</code>]
 $$n_h = n \times \frac{N_h^\alpha}{\sum\limits_{h=1}^H N_h^\alpha}$$
 where <br>
-\(\alpha\): a power value to control over-under-sampling with \(0 \le \alpha \le 1\) (function input is <code>power</code>).</p></li>
+\(\alpha\): a power value to control over-under-sampling with
+\(0 \le \alpha \le 1\) (function input is <code>power</code>).</p></li>
 <li><p>Neyman allocation [<code>n.samp, N.h, S.h, allocation = "neyman"</code>]
 $$n_h = n \times \frac{N_h S_h}{\sum\limits_{h=1}^H N_h S_h}$$
 where <br>
-\(S_h\):  standard deviation of stratum <em>h</em> (function input is <code>S.h</code>).</p></li>
-<li><p>Optimal allocation</p><ul><li><p>cost-constrained [<code>N.h, S.h, c.h, cost, allocation = "optimal"</code>]
+\(S_h\):  standard deviation of stratum <em>h</em> (function input is
+<code>S.h</code>).</p></li>
+<li><p>Optimal allocation</p><ul><li><p>cost-constrained
+[<code>N.h, S.h, c.h, cost, allocation = "optimal"</code>]
 $$n_h = (C - c_0) \times \frac{N_h S_h / \sqrt{c_h}}{\sum\limits_{h=1}^H N_h S_h \sqrt{c_h}}$$
 where <br>
-\(c_h\): cost per unit in stratum <em>h</em> (function input is <code>c.h</code>), and <br>
-\((C - c_0)\): total variable cost (function input is <code>cost</code>)</p></li>
-<li><p>precision-constrained [<code>N.h, S.h, c.h, variance, allocation = "optimal"</code>]
+\(c_h\): cost per unit in stratum <em>h</em> (function input is
+<code>c.h</code>), and <br>
+\((C - c_0)\): total variable cost (function input is
+<code>cost</code>)</p></li>
+<li><p>precision-constrained
+[<code>N.h, S.h, c.h, variance, allocation = "optimal"</code>]
 $$n_h = N_h S_h / \sqrt{c_h} \times \frac{\sum\limits_{h=1}^H N_h S_h \sqrt{c_h}}{V_0 \left(\sum\limits_{h=1}^H  N_h \right)^2 + \sum\limits_{h=1}^H N_h S_h^2}$$
 where <br>
-\(V_0\): fixed variance target for estimated mean (function input is <code>variance</code>)</p></li>
+\(V_0\): fixed variance target for estimated mean (function
+input is <code>variance</code>)</p></li>
 </ul></li>
-</ol><p>The table below presents the relevant inputs for each type; when irrelevant inputs are entered, an error message will be displayed.</p>
+</ol><p>The table below presents the relevant inputs for each type; when irrelevant
+inputs are entered, an error message will be displayed.</p>
 <table class="table table"><tr><td><strong>allocation</strong></td><td><strong>N.h</strong></td><td><strong>n.samp</strong></td><td><strong>S.h</strong></td><td><strong>c.h</strong></td><td><strong>cost</strong></td><td><strong>variance</strong></td><td><strong>lbound</strong></td><td><strong>power</strong></td></tr><tr><td>proportional</td><td>X</td><td>X</td><td></td><td></td><td></td><td></td><td>X</td><td></td></tr><tr><td>power</td><td>X</td><td>X</td><td></td><td></td><td></td><td></td><td>X</td><td>X</td></tr><tr><td>neyman</td><td>X</td><td>X</td><td>X</td><td></td><td></td><td></td><td>X</td><td></td></tr><tr><td>optimal: cost-constrained</td><td>X</td><td></td><td>X</td><td>X</td><td>X</td><td></td><td>X</td><td></td></tr><tr><td>optimal: precision-constrained</td><td>X</td><td></td><td>X</td><td>X</td><td></td><td>X</td><td>X</td><td></td></tr></table></div>
 
     <div class="section level2">
@@ -263,7 +292,15 @@ where <br>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Example of Neyman allocation with a lower bound of 5</span></span></span>
 <span class="r-in"><span><span class="va">ipeds_summary</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fu">allocate</span><span class="op">(</span><span class="st">"neyman"</span>, N.h <span class="op">=</span> <span class="va">N</span>, n.samp <span class="op">=</span> <span class="fl">500</span>, S.h <span class="op">=</span> <span class="va">SD_ENRTOT</span>, lbound <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    n <span class="op">=</span> <span class="fu">allocate</span><span class="op">(</span></span></span>
+<span class="r-in"><span>      <span class="st">"neyman"</span>,</span></span>
+<span class="r-in"><span>      N.h <span class="op">=</span> <span class="va">N</span>,</span></span>
+<span class="r-in"><span>      n.samp <span class="op">=</span> <span class="fl">500</span>,</span></span>
+<span class="r-in"><span>      S.h <span class="op">=</span> <span class="va">SD_ENRTOT</span>,</span></span>
+<span class="r-in"><span>      lbound <span class="op">=</span> <span class="fl">5</span></span></span>
+<span class="r-in"><span>    <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Sample allocation of 500 using neyman with the relevant inputs:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   N.h = 7, 299, 971, 851, 468, 1467, 633, 216, 870, 132</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   S.h = 1680.11385668608, 11800.2993217881, 5956.31998862919, 7536.59885863143, 5830.00927558341, 7293.44943657165, 11149.0070418081, 14783.8369003426, 7641.36426053871, 2981.44889034106</span>

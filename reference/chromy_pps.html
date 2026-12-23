@@ -63,27 +63,38 @@ This is a minimum replacement method as discussed in Chromy (1979).</p>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
-<dd><p>The sample size, the parameter expects an integer of length 1.  The function will check if n is less than or equal to the number of rows in the input frame.</p></dd>
+<dd><p>The sample size, the parameter expects an integer of length 1.  The
+function will check if n is less than or equal to the number of rows in the
+input frame.</p></dd>
 
 
 <dt id="arg-mos">mos<a class="anchor" aria-label="anchor" href="#arg-mos"></a></dt>
-<dd><p>The measure of size, the parameter expects a character string to indicate the variable to be used as the measure of size. The variable must exist on the frame and be a non-missing numeric variable with all values greater than 0.</p></dd>
+<dd><p>The measure of size, the parameter expects a character string to
+indicate the variable to be used as the measure of size. The variable must
+exist on the frame and be a non-missing numeric variable with all values
+greater than 0.</p></dd>
 
 
 <dt id="arg-outall">outall<a class="anchor" aria-label="anchor" href="#arg-outall"></a></dt>
-<dd><p>Output all records or selected records.  If outall is TRUE, then all records are returned and the following variables are created: SelectionIndicator, SamplingWeight, NumberHits, and ExpectedHits.  If outall is FALSE, then the selected records are returned and the following variables are created:  SamplingWeight, NumberHits, ExpectedHits.</p></dd>
+<dd><p>Output all records or selected records.  If outall is TRUE,
+then all records are returned and the following variables are created:
+SelectionIndicator, SamplingWeight, NumberHits, and ExpectedHits.  If
+outall is FALSE, then the selected records are returned and the following
+variables are created:  SamplingWeight, NumberHits, ExpectedHits.</p></dd>
 
 
 <dt id="arg-curstrat">curstrat<a class="anchor" aria-label="anchor" href="#arg-curstrat"></a></dt>
-<dd><p>A character variable that specifies the current strata, only used as an assertion for the n == N test.</p></dd>
+<dd><p>A character variable that specifies the current strata, only
+used as an assertion for the n == N test.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Returns an object of the same class as <code>frame</code> (<code>data.frame</code>, <code>tibble</code>, or <code>data.table</code>) that contains
-the weight, expected hits (selection probability for nonreplacement designs), and
-number of hits plus all original variables.
-Include a SelectionIndicator variable if outall=TRUE</p>
+    <p>Returns an object of the same class as <code>frame</code> (<code>data.frame</code>,
+<code>tibble</code>, or <code>data.table</code>) that contains the weight, expected hits
+(selection probability for nonreplacement designs), and number of hits plus
+all original variables. Include a SelectionIndicator variable if
+outall=TRUE</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -97,7 +108,8 @@ Washington, DC: American Statistical Association.
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># PPS sample of counties using population size as MOS</span></span></span>
 <span class="r-in"><span><span class="co"># LA county will be selected two or three times based on expected hits</span></span></span>
-<span class="r-in"><span><span class="co"># Cook, Harris, and Maricopa will be selected one or two times based on expected hits</span></span></span>
+<span class="r-in"><span><span class="co"># Cook, Harris, and Maricopa will be selected one or two times based on</span></span></span>
+<span class="r-in"><span><span class="co"># expected hits</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">counties</span> <span class="op">&lt;-</span> <span class="va">county_2023</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GEOID"</span>, <span class="st">"Name"</span>, <span class="st">"Pop_Tot"</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-in"><span></span></span>

@@ -65,7 +65,9 @@ https://doi.org/10.4135/9781412984683
 ``` r
 
 # Sort by Region, Division, and Pop_Tot, then take a sample
-puma_sorted <- puma_2023[order(puma_2023$Region, puma_2023$Division, puma_2023$Pop_Tot), ]
+puma_sorted <- puma_2023[
+  order(puma_2023$Region, puma_2023$Division, puma_2023$Pop_Tot),
+]
 sys(puma_sorted, n = 50, outall = FALSE)
 #> Frame size: 2462
 #> Sample size: 50

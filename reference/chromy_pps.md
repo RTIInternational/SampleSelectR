@@ -62,7 +62,8 @@ Washington, DC: American Statistical Association.
 ``` r
 # PPS sample of counties using population size as MOS
 # LA county will be selected two or three times based on expected hits
-# Cook, Harris, and Maricopa will be selected one or two times based on expected hits
+# Cook, Harris, and Maricopa will be selected one or two times based on
+# expected hits
 
 counties <- county_2023[c("GEOID", "Name", "Pop_Tot")]
 

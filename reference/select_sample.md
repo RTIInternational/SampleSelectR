@@ -85,7 +85,8 @@ messages to the console when applicable for certain sampling methods.
 ``` r
 
 # SRS of 100 US counties, using geographic region as strata
-# n is a data frame containing the strata values and corresponding desired sample size
+# n is a data frame containing the strata values and corresponding desired
+# sample size
 # Sample size column must be titled 'sample_size'
 
 n_df_srs <- data.frame(
@@ -129,7 +130,8 @@ county_2023 |>
 #> #   Pop_Pct_75plus <dbl>, Pop_Pct_1517 <dbl>, Pop_Pct_1824 <dbl>, …
 
 
-# Systematic sample of 250 US universities. Each unit has an equal probability of being selected
+# Systematic sample of 250 US universities. Each unit has an equal
+# probability of being selected
 # Includes a nested sort of enrollment total within sector
 # Returns all obs from original data frame with a selection indicator column
 
@@ -143,8 +145,8 @@ sample_sys_eq <- ipeds |>
 #> Sampling interval (k): 23.656
 #> Random start (r): 5.03387582766265
 
-# For samples taken with outall = TRUE, the sample size can be verified by summing
-# the SelectionIndicator column.
+# For samples taken with outall = TRUE, the sample size can be verified by
+# summing the SelectionIndicator column.
 
 sample_sys_eq
 #> # A tibble: 5,914 × 19
@@ -168,8 +170,8 @@ sum(sample_sys_eq$SelectionIndicator)
 #> [1] 250
 
 
-# Systematic PPS sample of 250 US universities. Each unit's probability of selection
-# is proportional to its size measure.
+# Systematic PPS sample of 250 US universities. Each unit's probability of
+# selection is proportional to its size measure.
 # Using enrollment total as MOS
 # Includes a nested sort of enrollment total within sector
 
@@ -183,10 +185,11 @@ sample_sys_pps <- ipeds |>
 #> Sampling interval (k): 78812
 #> Random start (r): 55339.7437452842
 
-# For pps samples, it is possible for a single sampling unit to be selected multiple times
-# due to a large mos value. This is especially true as desired sample size increases. The
-# result is the final sample may not meet the desired sample size. To verify the pps sample,
-# the NumberHits column can be summed and should total to the desired sample size.
+# For pps samples, it is possible for a single sampling unit to be selected
+# multiple times due to a large mos value. This is especially true as
+# desired sample size increases. The result is the final sample may not meet
+# the desired sample size. To verify the pps sample, the NumberHits column
+# can be summed and should total to the desired sample size.
 
 sample_sys_pps
 #> # A tibble: 246 × 19
@@ -210,12 +213,13 @@ sum(sample_sys_pps$NumberHits)
 #> [1] 250
 
 
-# Sequential aka Chromy's method PPS sample of 500 PUMAs, using geographic region as strata
+# Sequential aka Chromy's method PPS sample of 500 PUMAs, using geographic
+# region as strata
 # Includes a serpentine sort of geographic division then state
-# Using population total as MOS, each unit's probability of selection is proportional to its
-# size measure.
-# Note that there may be a discrepancy between the desired and final sample sizes. The final
-# sample size can be verified by totaling NumberHits.
+# Using population total as MOS, each unit's probability of selection is
+# proportional to its size measure.
+# Note that there may be a discrepancy between the desired and final sample
+# sizes. The final sample size can be verified by totaling NumberHits.
 
 n_df_chr <- data.frame(
   Region = as.factor(c("Northeast", "Midwest", "South", "West")),
