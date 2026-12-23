@@ -1,0 +1,3 @@
+# testthat writes snapshots with LF line endings; check them out the same way
+# so running the tests on Windows does not show them as changed.
+tests/testthat/_snaps/** text eol=lf
