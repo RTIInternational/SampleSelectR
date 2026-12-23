@@ -16,19 +16,19 @@ test_that("sys can select every row, integer interval (#15)", {
   skip_on_cran()
   set.seed(8675309)
   res <- sys_sim(N = 10, n = 2, reps = 1000)
-  expect_true(all(res$rate > 0))
-  expect_true(all(res$sizes == 2))
+  expect_gt(min(res$rate), 0)
+  expect_all_equal(res$sizes, 2)
   # each row should be hit about n / N of the time
-  expect_true(all(abs(res$rate - 2 / 10) < 0.06))
+  expect_lt(max(abs(res$rate - 2 / 10)), 0.06)
 })
 
 test_that("sys can select every row, fractional interval (#15)", {
   skip_on_cran()
   set.seed(8675309)
   res <- sys_sim(N = 10, n = 3, reps = 1000)
-  expect_true(all(res$rate > 0))
-  expect_true(all(res$sizes == 3))
-  expect_true(all(abs(res$rate - 3 / 10) < 0.06))
+  expect_gt(min(res$rate), 0)
+  expect_all_equal(res$sizes, 3)
+  expect_lt(max(abs(res$rate - 3 / 10)), 0.06)
 })
 
 test_that("sys selects all rows when n equals N", {

@@ -60,7 +60,7 @@ test_that("chromy_pps hits match expected hits, PNR case", {
   n <- 3
   expected <- n * frame$mos / sum(frame$mos)
   hits <- chromy_pps_hits(frame, n, reps = 1000)
-  expect_true(all(colSums(hits) == n))
+  expect_all_equal(colSums(hits), n)
   expect_hits_in_range(hits, expected)
   expect_hits_near(hits, expected)
 })
@@ -72,27 +72,21 @@ test_that("chromy_pps hits match expected hits, PMR case", {
   n <- 3
   expected <- n * frame$mos / sum(frame$mos)
   hits <- chromy_pps_hits(frame, n, reps = 1000)
-  expect_true(all(colSums(hits) == n))
+  expect_all_equal(colSums(hits), n)
   expect_hits_in_range(hits, expected)
   expect_hits_near(hits, expected)
 })
 
 test_that("chromy_pps requires a measure of size greater than 0", {
   frame <- data.frame(id = 1:4, mos = c(3, 0, 4, 2))
-  expect_error(chromy_pps(frame, 2, mos = "mos"), "greater than 0")
+  expect_snapshot(chromy_pps(frame, 2, mos = "mos"), error = TRUE)
 })
 
 test_that("chromy_inner reports a non-whole exphits sum clearly", {
-  expect_error(
-    chromy_inner(c(0.5, 0.4, 1)),
-    "must add up to a whole number.*1.9"
-  )
-  expect_error(chromy_inner(c(-0.5, 1.5, 1)), "not >= 0")
+  expect_snapshot(chromy_inner(c(0.5, 0.4, 1)), error = TRUE)
+  expect_snapshot(chromy_inner(c(-0.5, 1.5, 1)), error = TRUE)
 })
 
 test_that("chromy_inner failures are reported as internal errors", {
-  expect_error(
-    chromy_inner(c(0.5, 0.4, 1)),
-    "internal error.*SampleSelectR.*report"
-  )
+  expect_snapshot(chromy_inner(c(0.5, 0.4, 1)), error = TRUE)
 })
