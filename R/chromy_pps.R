@@ -138,7 +138,7 @@ chromy_inner <- function(exphits) {
   I <- floor(exphitscum)
   F <- exphitscum - I
   hits <- rep(0, N)
-  r <- runif(N)
+  r <- stats::runif(N)
 
   # See Table 1 and 2 in http://www.asasrms.org/Proceedings/papers/1979_081.pdf
   # Use Table 1 if any exphits > 1 (PMR) - minimum replacement
