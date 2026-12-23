@@ -1,6 +1,6 @@
 sys_pps_hits <- function(frame, n, reps) {
   sim_hits(
-    function() sys_pps(frame, n, mos = "mos", outall = TRUE)$NumberHits,
+    \() sys_pps(frame, n, mos = "mos", outall = TRUE)$NumberHits,
     reps = reps
   )
 }

@@ -14,10 +14,70 @@ snap_frame <- data.frame(
   id = 1:30,
   region = factor(rep(c("East", "North", "West"), times = c(12, 10, 8))),
   type = factor(rep(c("Public", "Private", "Other"), length.out = 30)),
-  size = c(3, 1, NA, 2, 5, 4, 1, 2, 3, NA, 5, 4, 2, 1, 3, 4, 5, 2, 1, 3,
-           4, 2, 5, 1, 3, 2, 4, 5, 1, 3),
-  mos = c(120, 3, 8, 15, 2, 40, 6, 9, 1, 22, 5, 70, 11, 4, 9, 300, 7, 2,
-          13, 6, 25, 3, 18, 5, 60, 8, 2, 14, 30, 4)
+  size = c(
+    3,
+    1,
+    NA,
+    2,
+    5,
+    4,
+    1,
+    2,
+    3,
+    NA,
+    5,
+    4,
+    2,
+    1,
+    3,
+    4,
+    5,
+    2,
+    1,
+    3,
+    4,
+    2,
+    5,
+    1,
+    3,
+    2,
+    4,
+    5,
+    1,
+    3
+  ),
+  mos = c(
+    120,
+    3,
+    8,
+    15,
+    2,
+    40,
+    6,
+    9,
+    1,
+    22,
+    5,
+    70,
+    11,
+    4,
+    9,
+    300,
+    7,
+    2,
+    13,
+    6,
+    25,
+    3,
+    18,
+    5,
+    60,
+    8,
+    2,
+    14,
+    30,
+    4
+  )
 )
 
 # Round the random start and sampling interval in the printed messages to 10
@@ -35,8 +95,13 @@ snap_round <- function(lines) {
 snap_show <- function(x) {
   x <- as.data.frame(x)
   keep <- c(
-    "region", "id", "SelectionIndicator", "SelectionProbability",
-    "SamplingWeight", "NumberHits", "ExpectedHits"
+    "region",
+    "id",
+    "SelectionIndicator",
+    "SelectionProbability",
+    "SamplingWeight",
+    "NumberHits",
+    "ExpectedHits"
   )
   print(x[intersect(keep, names(x))], row.names = FALSE)
 }
@@ -72,7 +137,12 @@ test_that("chromy_pps() selects the same units for a fixed seed", {
     # Some expected hits above 1 (minimum replacement, Table 1)
     snap_show(chromy_pps(snap_frame, n = 6, mos = "mos"))
     # All expected hits below 1 (nonreplacement, Table 2)
-    snap_show(chromy_pps(snap_frame[-c(1, 16), ], n = 4, mos = "mos", outall = TRUE))
+    snap_show(chromy_pps(
+      snap_frame[-c(1, 16), ],
+      n = 4,
+      mos = "mos",
+      outall = TRUE
+    ))
   })
 })
 
@@ -84,23 +154,51 @@ test_that("select_sample() selects the same units for a fixed seed", {
   expect_snapshot(transform = snap_round, {
     set.seed(20261222)
     snap_show(select_sample(snap_frame, "srs", n = n_region, strata = "region"))
-    snap_show(select_sample(snap_frame, "sys_eq", n = n_region, strata = "region",
-                            sort_vars = c("type", "size"), sort_method = "nest"))
-    snap_show(select_sample(snap_frame, "sys_pps", n = n_region, strata = "region",
-                            mos = "mos", sort_vars = c("type", "size"),
-                            sort_method = "serpentine"))
-    snap_show(select_sample(snap_frame, "chromy_pps", n = n_region, strata = "region",
-                            mos = "mos", sort_vars = "size", sort_method = "serpentine"))
+    snap_show(select_sample(
+      snap_frame,
+      "sys_eq",
+      n = n_region,
+      strata = "region",
+      sort_vars = c("type", "size"),
+      sort_method = "nest"
+    ))
+    snap_show(select_sample(
+      snap_frame,
+      "sys_pps",
+      n = n_region,
+      strata = "region",
+      mos = "mos",
+      sort_vars = c("type", "size"),
+      sort_method = "serpentine"
+    ))
+    snap_show(select_sample(
+      snap_frame,
+      "chromy_pps",
+      n = n_region,
+      strata = "region",
+      mos = "mos",
+      sort_vars = "size",
+      sort_method = "serpentine"
+    ))
     snap_show(select_sample(snap_frame, "sys_eq", n = 8, outall = TRUE))
   })
 })
 
 test_that("serp_sort() gives the same order", {
   expect_snapshot(transform = snap_round, {
-    print(serp_sort(snap_frame, "region", "type", "size")[c("id", "region", "type", "size")],
-          row.names = FALSE)
-    print(serp_sort(snap_frame, "type", "size", naorder = FALSE, sortID = TRUE),
-          row.names = FALSE)
+    print(
+      serp_sort(snap_frame, "region", "type", "size")[c(
+        "id",
+        "region",
+        "type",
+        "size"
+      )],
+      row.names = FALSE
+    )
+    print(
+      serp_sort(snap_frame, "type", "size", naorder = FALSE, sortID = TRUE),
+      row.names = FALSE
+    )
   })
 })
 
@@ -110,13 +208,31 @@ test_that("identify_setaside_certainty() sets aside the same units", {
     sample_size = c(4L, 3L, 2L)
   )
   expect_snapshot(transform = snap_round, {
-    setaside <- identify_setaside_certainty(snap_frame, n = n_region, mos = "mos",
-                                            strata = "region")
-    print(setaside$frame[c("id", "region", "mos", "Certainty", "CertaintyMOS",
-                           "CertaintyStratum")], row.names = FALSE)
+    setaside <- identify_setaside_certainty(
+      snap_frame,
+      n = n_region,
+      mos = "mos",
+      strata = "region"
+    )
+    print(
+      setaside$frame[c(
+        "id",
+        "region",
+        "mos",
+        "Certainty",
+        "CertaintyMOS",
+        "CertaintyStratum"
+      )],
+      row.names = FALSE
+    )
     print(setaside$n, row.names = FALSE)
     set.seed(20261222)
-    snap_show(select_sample(setaside$frame, "sys_pps", n = setaside$n,
-                            strata = "CertaintyStratum", mos = "CertaintyMOS"))
+    snap_show(select_sample(
+      setaside$frame,
+      "sys_pps",
+      n = setaside$n,
+      strata = "CertaintyStratum",
+      mos = "CertaintyMOS"
+    ))
   })
 })

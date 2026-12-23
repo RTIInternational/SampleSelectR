@@ -63,13 +63,13 @@ levels (one strata variable) or by the combinations of levels on
 the frame in level order (several strata variables).}
 }}
 \item{n}{A sample size table, in the same class as \code{frame}, with columns
-\code{strata_var} and \code{sample_size}. Non-certainty strata have their sample size reduced by
-the number of certainty units set aside from them, and the certainty
-stratum's sample size is the number of certainty units. Strata with no
-units left are dropped, and the certainty stratum is included only if
-there are certainty units. If the new strata variable is a factor, this
-column is a factor with the same levels, and the rows are in level
-order.}
+\code{strata_var} and \code{sample_size}. Non-certainty strata have their sample
+size reduced by the number of certainty units set aside from them, and
+the certainty stratum's sample size is the number of certainty units.
+Strata with no units left are dropped, and the certainty stratum is
+included only if there are certainty units. If the new strata variable is
+a factor, this column is a factor with the same levels, and the rows are
+in level order.}
 }
 }
 \description{

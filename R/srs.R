@@ -2,17 +2,23 @@
 #'
 #' Draws a simple random sample of size n.
 #'
-#' @param frame A data frame, data.table, or tibble from which to draw the sample. No default.
+#' @param frame A data frame, data.table, or tibble from which to draw the
+#'   sample. No default.
 #'
-#' @param n The sample size to draw from the frame. Must be a positive integer. No default.
+#' @param n The sample size to draw from the frame. Must be a positive integer.
+#'   No default.
 #'
-#' @param outall A logical value indicating whether to return the entire frame with a selection indicator or just the sample. Default is FALSE.
+#' @param outall A logical value indicating whether to return the entire frame
+#'   with a selection indicator or just the sample. Default is FALSE.
 #'
-#' @param curstrat A character string indicating the current stratum. Used only for printing messages when n = N. Default is NULL.
+#' @param curstrat A character string indicating the current stratum. Used only
+#'   for printing messages when n = N. Default is NULL.
 #'
-#' @return An object of the same class as `frame` (`data.frame`, `tibble`, or `data.table`) containing the entire frame with a
-#' selection indicator or just the sample, dependent on the value of outall.
-#' Selection probability and sampling weight are also included. The sample size, n, and the population size, N, are printed to the console.
+#' @return An object of the same class as `frame` (`data.frame`, `tibble`, or
+#'   `data.table`) containing the entire frame with a selection indicator or
+#'   just the sample, dependent on the value of outall. Selection probability
+#'   and sampling weight are also included. The sample size, n, and the
+#'   population size, N, are printed to the console.
 #'
 #'
 #' @examples
@@ -26,7 +32,6 @@
 #'
 
 #' @export
-
 
 srs <- function(frame, n, outall = FALSE, curstrat = NULL) {
   check_frame_type(frame)

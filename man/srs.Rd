@@ -7,18 +7,24 @@
 srs(frame, n, outall = FALSE, curstrat = NULL)
 }
 \arguments{
-\item{frame}{A data frame, data.table, or tibble from which to draw the sample. No default.}
+\item{frame}{A data frame, data.table, or tibble from which to draw the
+sample. No default.}
 
-\item{n}{The sample size to draw from the frame. Must be a positive integer. No default.}
+\item{n}{The sample size to draw from the frame. Must be a positive integer.
+No default.}
 
-\item{outall}{A logical value indicating whether to return the entire frame with a selection indicator or just the sample. Default is FALSE.}
+\item{outall}{A logical value indicating whether to return the entire frame
+with a selection indicator or just the sample. Default is FALSE.}
 
-\item{curstrat}{A character string indicating the current stratum. Used only for printing messages when n = N. Default is NULL.}
+\item{curstrat}{A character string indicating the current stratum. Used only
+for printing messages when n = N. Default is NULL.}
 }
 \value{
-An object of the same class as \code{frame} (\code{data.frame}, \code{tibble}, or \code{data.table}) containing the entire frame with a
-selection indicator or just the sample, dependent on the value of outall.
-Selection probability and sampling weight are also included. The sample size, n, and the population size, N, are printed to the console.
+An object of the same class as \code{frame} (\code{data.frame}, \code{tibble}, or
+\code{data.table}) containing the entire frame with a selection indicator or
+just the sample, dependent on the value of outall. Selection probability
+and sampling weight are also included. The sample size, n, and the
+population size, N, are printed to the console.
 }
 \description{
 Draws a simple random sample of size n.

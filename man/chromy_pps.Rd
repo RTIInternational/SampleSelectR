@@ -10,19 +10,30 @@ chromy_pps(frame, n, mos, outall = FALSE, curstrat = NULL)
 \arguments{
 \item{frame}{The input data frame for the function to work on.}
 
-\item{n}{The sample size, the parameter expects an integer of length 1.  The function will check if n is less than or equal to the number of rows in the input frame.}
+\item{n}{The sample size, the parameter expects an integer of length 1.  The
+function will check if n is less than or equal to the number of rows in the
+input frame.}
 
-\item{mos}{The measure of size, the parameter expects a character string to indicate the variable to be used as the measure of size. The variable must exist on the frame and be a non-missing numeric variable with all values greater than 0.}
+\item{mos}{The measure of size, the parameter expects a character string to
+indicate the variable to be used as the measure of size. The variable must
+exist on the frame and be a non-missing numeric variable with all values
+greater than 0.}
 
-\item{outall}{Output all records or selected records.  If outall is TRUE, then all records are returned and the following variables are created: SelectionIndicator, SamplingWeight, NumberHits, and ExpectedHits.  If outall is FALSE, then the selected records are returned and the following variables are created:  SamplingWeight, NumberHits, ExpectedHits.}
+\item{outall}{Output all records or selected records.  If outall is TRUE,
+then all records are returned and the following variables are created:
+SelectionIndicator, SamplingWeight, NumberHits, and ExpectedHits.  If
+outall is FALSE, then the selected records are returned and the following
+variables are created:  SamplingWeight, NumberHits, ExpectedHits.}
 
-\item{curstrat}{A character variable that specifies the current strata, only used as an assertion for the n == N test.}
+\item{curstrat}{A character variable that specifies the current strata, only
+used as an assertion for the n == N test.}
 }
 \value{
-Returns an object of the same class as \code{frame} (\code{data.frame}, \code{tibble}, or \code{data.table}) that contains
-the weight, expected hits (selection probability for nonreplacement designs), and
-number of hits plus all original variables.
-Include a SelectionIndicator variable if outall=TRUE
+Returns an object of the same class as \code{frame} (\code{data.frame},
+\code{tibble}, or \code{data.table}) that contains the weight, expected hits
+(selection probability for nonreplacement designs), and number of hits plus
+all original variables. Include a SelectionIndicator variable if
+outall=TRUE
 }
 \description{
 Draws a sequential sample of size n.
@@ -32,7 +43,8 @@ This is a minimum replacement method as discussed in Chromy (1979).
 \examples{
 # PPS sample of counties using population size as MOS
 # LA county will be selected two or three times based on expected hits
-# Cook, Harris, and Maricopa will be selected one or two times based on expected hits
+# Cook, Harris, and Maricopa will be selected one or two times based on
+# expected hits
 
 counties <- county_2023[c("GEOID", "Name", "Pop_Tot")]
 
