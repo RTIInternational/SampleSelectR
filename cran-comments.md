@@ -1,8 +1,18 @@
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note
+0 errors | 0 warnings | 0 notes
 
-* This is a new release, so R CMD check reports the expected "New submission" NOTE.
+## Reverse dependencies
+
+There are no reverse dependencies on CRAN.
+
+## Changes in this version
+
+This is a minor release. Notable changes:
+
+* The package no longer depends on tidytable or data.table (data.table is now in Suggests). Functions return the same class as their input.
+* A fix to the random start in systematic sampling, `sys()`, so every unit has its intended selection probability.
+* A new function, `identify_setaside_certainty()`.
 
 ## Method References
 
